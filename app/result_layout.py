@@ -21,11 +21,30 @@ def render_result_styles():
         .st-key-result_answer th { background: #eef4fa; color: #08285f; }
         .st-key-result_answer td, .st-key-result_answer th { padding: .85rem 1rem; }
         .st-key-result_answer [data-testid="stMarkdown"] { overflow-x: auto; }
-        .st-key-result_tools { display: flex; align-items: flex-end; }
-        .st-key-result_tools [data-testid="stPopover"] { margin-left: auto; }
-        .st-key-result_tools button {
-            background: #08285f; color: #fff; border: 0;
-            border-radius: 10px; padding: .6rem 1rem;
+        .st-key-result_tools { height: 0; min-height: 0; }
+        .st-key-result_tools [data-testid="stPopover"] {
+            position: fixed; top: .55rem; right: 3.5rem;
+            width: 42px; z-index: 1000000;
+        }
+        .st-key-result_tools [data-testid="stPopover"] button {
+            width: 42px; height: 44px; min-height: 44px;
+            background: #061d47 !important; color: #fff !important;
+            border: 1px solid #ffffff59 !important;
+            border-radius: 4px; padding: 0;
+            box-shadow: 0 4px 12px #061d4733;
+        }
+        .st-key-result_tools [data-testid="stPopover"] button:hover {
+            background: #08285f !important; border-color: #8fe2e5 !important;
+        }
+        .st-key-result_tools [data-testid="stPopover"] button:focus-visible {
+            outline: 3px solid #009aa6; outline-offset: 3px;
+        }
+        .st-key-result_tools [data-testid="stPopover"] button p {
+            color: #fff !important; font-size: 1.7rem;
+            font-family: Arial, sans-serif; line-height: 1;
+        }
+        .st-key-result_tools [data-testid="stPopover"] button svg {
+            display: none;
         }
         /* The app's single popover becomes a scrollable right-side drawer.
            Native popover focus, Escape, and outside-click dismissal are retained. */
@@ -64,7 +83,7 @@ def render_result_styles():
 def render_result(answer, question, hyde_query, hits, *, hyde_enabled=False, debug=None):
     """Keep the answer full width; opening evidence does not regenerate it."""
     with st.container(key="result_tools"):
-        with st.popover("Question & sources", icon=":material/side_navigation:"):
+        with st.popover("❮", help="Open your question and sources"):
             st.subheader("Answer details")
             st.caption("Click outside this panel or press Escape to close.")
             question_tab, sources_tab = st.tabs(["Your Question", "Sources & Evidence"])
