@@ -274,3 +274,91 @@ streamlit run app/streamlit_app.py
   (`data/raw/`, `data/crawl/raw/crawled_output/`, `artifacts/vector/faiss_index/`,
   etc.) were recreated as empty directories so scripts can run without
   "directory not found" errors.
+
+---
+
+## 6. Streamlit Community Cloud Deployment Incident — 3 December 2026
+
+### Problem 5: Retrieval Index Files Missing From the Deployed Repository
+
+**Severity:** 🔴 High — the application could not start
+
+**Affected deployment:** `coeptech-llm-rag.streamlit.app`
+
+**Observed error:**
+
+```text
+RuntimeError: Error in faiss::FileIOReader::FileIOReader(const char*)
+could not open
+/mount/src/coep_rag_prototyping/artifacts/vector/faiss_index/index.faiss
+for reading: No such file or directory
+```
+
+**What was wrong:**
+
+The source code deployed successfully from GitHub, but the generated retrieval
+indexes were excluded by `.gitignore`. The Streamlit app calls
+`FAISS.load_local()` during startup and requires the exact index files produced
+by the offline data pipeline. Without them, initialization stops before the app
+can answer a query.
+
+The required runtime artifacts were:
+
+| File | Approximate size | Purpose |
+|---|---:|---|
+| `artifacts/vector/faiss_index/index.faiss` | 348 MB | Dense vector search index |
+| `artifacts/vector/faiss_index/index.pkl` | 115 MB | LangChain document store, metadata, and vector-to-document mapping |
+| `artifacts/vector/bm25_index/bm25_20261002_192721.pkl` | 23 MB | Prebuilt BM25 keyword-search index |
+
+Ordinary Git was not suitable because GitHub rejects individual Git objects
+larger than 100 MB. A force push would not bypass that limit.
+
+**How it was fixed:**
+
+1. A separate branch named `rag-prototype-lfs` was created so that `main`
+   remained unchanged.
+2. Git LFS was configured locally for the repository.
+3. `.gitattributes` was added with LFS tracking rules for the FAISS and BM25
+   index extensions and paths.
+4. `.gitignore` was narrowed to continue excluding other generated artifacts
+   while allowing only the two runtime index directories.
+5. The three retrieval files were committed as Git LFS objects and pushed to
+   GitHub.
+
+The LFS upload completed successfully:
+
+```text
+Uploading LFS objects: 100% (3/3), 510 MB, done.
+rag-prototype-lfs -> rag-prototype-lfs
+```
+
+**Deployment configuration:**
+
+| Setting | Value |
+|---|---|
+| Repository | `sujalvairagi/COEP_RAG_PROTOTYPING` |
+| Branch | `rag-prototype-lfs` |
+| Main file path | `app/streamlit_app.py` |
+| Python version | `3.12` |
+| Secret | `GROQ_API_KEY` configured in Streamlit Secrets, never committed to Git |
+
+**Verification:**
+
+- GitHub accepted the new branch and all three LFS objects.
+- `git lfs ls-files` lists the FAISS and BM25 files as LFS-managed objects.
+- The branch commit is `95e4333` (`Add retrieval indexes with Git LFS`).
+- Final Streamlit verification requires selecting `rag-prototype-lfs` as the
+  deployment branch and confirming that Community Cloud downloads the LFS
+  objects during its next build.
+
+**Status:** 🟡 Resolution implemented; Streamlit redeployment verification pending
+
+### Remaining Deployment Risk: Oversized Dependency Installation
+
+The deployment log showed that `requirements.txt` resolved 283 packages and
+downloaded large CUDA components even though Streamlit Community Cloud runs the
+app on CPU. This did not cause the missing-index exception, but it increases
+build time, storage use, and the chance of exceeding Community Cloud resource
+limits. The next deployment-hardening task is to replace the development-wide
+requirements file with a minimal, pinned runtime dependency list and a CPU-only
+PyTorch installation strategy.
