@@ -5,6 +5,7 @@ import os
 import re
 from citation_formatting import normalize_answer_links
 from result_layout import build_drawer_html, render_result, render_result_styles
+from floating_chatbot import render_floating_chatbot
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
@@ -712,6 +713,9 @@ Retrieved sources:
     ]
 )
 answer_chain = rag_prompt | llm | StrOutputParser()
+
+# Keep the floating HTML assistant available without running retrieval on open/close.
+render_floating_chatbot()
 
 # Input section
 render_result_styles()

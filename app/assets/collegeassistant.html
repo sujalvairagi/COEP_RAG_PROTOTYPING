@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>COEP Smart Campus Kiosk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-0: #050a17;
+    --bg-1: #0a1328;
+    --panel: rgba(13, 24, 48, 0.72);
+    --panel-solid: #0d1830;
+    --line: rgba(148, 170, 214, 0.14);
+    --line-strong: rgba(148, 170, 214, 0.28);
+    --text: #e6edf9;
+    --text-dim: #93a3c2;
+    --text-faint: #5f7093;
+    --accent: #38bdf8;
+    --accent-2: #6366f1;
+    --gold: #f5b841;
+    --ok: #34d399;
+    --danger: #f87171;
+    --user-1: #1e3a8a;
+    --user-2: #2548b8;
+    --bot-bg: #eef2f8;
+    --bot-text: #16213a;
+    --road: #16233f;
+    --road-edge: #203056;
+    --radius: 18px;
+    --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--line);
+    --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  html { background: #050a17; }
+
+  body {
+    font-family: var(--font);
+    color: var(--text);
+    background:
+      radial-gradient(1200px 700px at 12% -10%, rgba(56, 189, 248, 0.13), transparent 60%),
+      radial-gradient(1000px 700px at 110% 10%, rgba(99, 102, 241, 0.16), transparent 55%),
+      radial-gradient(900px 600px at 50% 120%, rgba(245, 184, 65, 0.07), transparent 60%),
+      linear-gradient(180deg, var(--bg-1), var(--bg-0));
+    background-attachment: fixed;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(148,170,214,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,170,214,0.04) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative; z-index: 1;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: 14px 18px 18px;
+    gap: 14px;
+  }
+
+  /* ---------- Header ---------- */
+  header.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px;
+    padding: 10px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(20, 36, 72, 0.85), rgba(12, 22, 46, 0.85));
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-mark {
+    width: 42px; height: 42px; flex: none;
+    border-radius: 12px;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 13px; letter-spacing: 0.5px;
+    color: #0b1633;
+    background: linear-gradient(135deg, #ffd978, var(--gold) 55%, #d98f1c);
+    box-shadow: 0 6px 20px -6px rgba(245, 184, 65, 0.6), inset 0 1px 0 rgba(255,255,255,0.6);
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand p { font-size: 12px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+  .pill-status {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; color: #bff5dd;
+    background: rgba(52, 211, 153, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+  }
+  .pill-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(52,211,153,0.7); animation: ping 2s infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,0.6);} 70% { box-shadow: 0 0 0 8px rgba(52,211,153,0);} 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0);} }
+  .clock { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; color: var(--text-dim); padding: 0 4px; }
+  .icon-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 36px; padding: 0 12px; border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: rgba(255,255,255,0.03);
+    color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: background .2s, border-color .2s, transform .15s;
+  }
+  .icon-btn:hover { background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.5); }
+  .icon-btn:active { transform: scale(0.97); }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .icon-btn.off { color: var(--text-faint); }
+
+  /* ---------- Main grid ---------- */
+  main.split {
+    display: grid;
+    grid-template-columns: minmax(380px, 0.92fr) minmax(0, 1.25fr);
+    gap: 14px;
+    min-height: 0;
+  }
+  .card {
+    background: var(--panel);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(16px);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* ---------- Left panel ---------- */
+  .left { display: grid; grid-template-rows: auto 1fr; min-height: 0; }
+
+  .avatar-stage {
+    position: relative;
+    height: 250px;
+    border-bottom: 1px solid var(--line);
+    background:
+      radial-gradient(420px 220px at 50% 45%, rgba(56, 189, 248, 0.16), transparent 70%),
+      linear-gradient(180deg, rgba(18, 34, 70, 0.9), rgba(10, 20, 42, 0.6));
+  }
+  #avatar { width: 100%; height: 100%; display: block; }
+  .stage-overlay {
+    position: absolute; left: 14px; right: 14px; top: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none;
+  }
+  .tag {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(5, 10, 23, 0.55);
+    border: 1px solid var(--line);
+  }
+  .state-tag { display: inline-flex; align-items: center; gap: 7px; }
+  .state-tag b { width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); transition: background .3s; }
+  .state-tag.speaking b { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .state-tag.thinking b { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+  .state-tag.listening b { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+
+  .voice-bars {
+    position: absolute; right: 18px; bottom: 16px;
+    display: flex; align-items: flex-end; gap: 4px; height: 26px;
+  }
+  .voice-bars span {
+    width: 4px; height: 4px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    opacity: 0.35;
+    transition: height .25s, opacity .25s;
+  }
+  .voice-bars.speaking span { opacity: 1; animation: vbar 0.9s ease-in-out infinite; }
+  .voice-bars.speaking span:nth-child(2) { animation-delay: -0.15s; }
+  .voice-bars.speaking span:nth-child(3) { animation-delay: -0.45s; }
+  .voice-bars.speaking span:nth-child(4) { animation-delay: -0.3s; }
+  .voice-bars.speaking span:nth-child(5) { animation-delay: -0.6s; }
+  @keyframes vbar { 0%, 100% { height: 5px; } 50% { height: 24px; } }
+
+  .chat { display: grid; grid-template-rows: 1fr auto auto; min-height: 0; }
+  .messages {
+    overflow-y: auto;
+    padding: 18px 16px 8px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .messages::-webkit-scrollbar { width: 8px; }
+  .messages::-webkit-scrollbar-thumb { background: rgba(148,170,214,0.2); border-radius: 8px; }
+
+  .msg { display: flex; gap: 10px; align-items: flex-end; animation: fadeUp .45s cubic-bezier(.2,.8,.2,1) both; }
+  .msg.user { justify-content: flex-end; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+  .bot-icon {
+    width: 34px; height: 34px; flex: none; border-radius: 50%;
+    background: linear-gradient(135deg, #1b3470, #0f1f45);
+    border: 1px solid rgba(56,189,248,0.45);
+    box-shadow: 0 0 14px -2px rgba(56,189,248,0.45);
+    display: grid; place-items: center; overflow: hidden;
+  }
+  .bot-icon svg { width: 30px; height: 30px; }
+
+  .bubble {
+    max-width: 82%;
+    padding: 11px 14px;
+    font-size: 14px; line-height: 1.55;
+    border-radius: 16px;
+    word-wrap: break-word;
+  }
+  .bubble b { font-weight: 700; }
+  .msg.bot .bubble {
+    background: linear-gradient(180deg, #f7f9fd, var(--bot-bg));
+    color: var(--bot-text);
+    border-bottom-left-radius: 5px;
+    box-shadow: 0 8px 22px -12px rgba(0,0,0,0.6);
+  }
+  .msg.user .bubble {
+    background: linear-gradient(135deg, var(--user-2), var(--user-1));
+    color: #fff;
+    border-bottom-right-radius: 5px;
+    border: 1px solid rgba(147, 175, 255, 0.25);
+    box-shadow: 0 8px 22px -10px rgba(37, 72, 184, 0.8);
+  }
+  .meta { display: block; margin-top: 5px; font-size: 10.5px; opacity: 0.55; font-weight: 600; }
+  .route-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 8px; padding: 5px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700;
+    color: #0b4a6e; background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(14, 116, 168, 0.25);
+    cursor: pointer;
+  }
+  .route-chip:hover { background: rgba(56, 189, 248, 0.26); }
+
+  .typing .bubble { padding: 14px 16px; }
+  .dots { display: flex; gap: 5px; }
+  .dots span { width: 8px; height: 8px; border-radius: 50%; background: #7a8bb0; animation: bounce 1.2s infinite ease-in-out; }
+  .dots span:nth-child(2) { animation-delay: 0.15s; }
+  .dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-7px); opacity: 1; } }
+
+  .quick {
+    display: flex; gap: 8px; overflow-x: auto;
+    padding: 10px 16px 4px;
+    scrollbar-width: none;
+  }
+  .quick::-webkit-scrollbar { display: none; }
+  .quick button {
+    flex: none;
+    padding: 8px 14px; border-radius: 999px;
+    font: inherit; font-size: 12.5px; font-weight: 600;
+    color: var(--text);
+    background: linear-gradient(180deg, rgba(56,189,248,0.1), rgba(99,102,241,0.08));
+    border: 1px solid rgba(56,189,248,0.3);
+    cursor: pointer;
+    transition: transform .15s, background .2s, border-color .2s;
+  }
+  .quick button:hover { background: rgba(56,189,248,0.2); border-color: rgba(56,189,248,0.6); transform: translateY(-1px); }
+
+  .composer {
+    display: flex; gap: 8px; align-items: center;
+    padding: 10px 14px 14px;
+  }
+  .composer .field {
+    flex: 1; display: flex; align-items: center;
+    background: rgba(5, 10, 23, 0.6);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .composer .field:focus-within { border-color: rgba(56,189,248,0.7); box-shadow: 0 0 0 4px rgba(56,189,248,0.12); }
+  .composer input {
+    flex: 1; min-width: 0;
+    background: transparent; border: 0; outline: 0;
+    color: var(--text); font: inherit; font-size: 14px;
+    padding: 13px 14px;
+  }
+  .composer input::placeholder { color: var(--text-faint); }
+  .mic, .send {
+    flex: none; width: 46px; height: 46px; border-radius: 14px; border: 0; cursor: pointer;
+    display: grid; place-items: center;
+    transition: transform .15s, filter .2s, background .2s;
+  }
+  .mic { background: rgba(255,255,255,0.05); color: var(--text-dim); border: 1px solid var(--line-strong); }
+  .mic.listening { background: rgba(248,113,113,0.18); color: #fecaca; border-color: rgba(248,113,113,0.6); animation: micPulse 1.2s infinite; }
+  @keyframes micPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(248,113,113,0.5); } 50% { box-shadow: 0 0 0 8px rgba(248,113,113,0); } }
+  .send { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 10px 24px -10px rgba(56,189,248,0.8); }
+  .send:hover { filter: brightness(1.1); }
+  .mic:active, .send:active { transform: scale(0.95); }
+  .mic svg, .send svg { width: 20px; height: 20px; }
+
+  /* ---------- Right panel (map) ---------- */
+  .right { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; }
+  .map-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dest-wrap { min-width: 0; flex: 1; }
+  .right, .left { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .dest-kicker { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-faint); }
+  #destLabel {
+    font-size: 19px; font-weight: 800; letter-spacing: 0.1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: opacity .3s, transform .3s;
+  }
+  #destLabel.swap { opacity: 0; transform: translateY(6px); }
+  #destLabel .accent { background: linear-gradient(90deg, var(--accent), #a5b4fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stats { display: flex; gap: 8px; flex: none; }
+  .stat {
+    padding: 8px 12px; border-radius: 12px; min-width: 84px;
+    background: rgba(5, 10, 23, 0.5); border: 1px solid var(--line);
+  }
+  .stat small { display: block; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-faint); }
+  .stat strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+  .map-wrap { position: relative; min-height: 0; padding: 12px; }
+  #campusMap { width: 100%; height: 100%; display: block; }
+
+  .map-legend {
+    position: absolute; left: 24px; top: 20px;
+    display: flex; gap: 14px; flex-wrap: wrap;
+    padding: 8px 12px; border-radius: 12px;
+    background: rgba(5, 10, 23, 0.72); border: 1px solid var(--line);
+    font-size: 11px; color: var(--text-dim); font-weight: 600;
+  }
+  .map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .map-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .map-note {
+    position: absolute; right: 24px; bottom: 20px;
+    font-size: 10.5px; color: var(--text-faint); font-weight: 600; letter-spacing: 0.4px;
+  }
+
+  .directions {
+    border-top: 1px solid var(--line);
+    padding: 12px 18px 16px;
+    display: flex; gap: 14px; align-items: flex-start;
+    min-height: 74px;
+  }
+  .directions h3 { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-faint); flex: none; padding-top: 5px; }
+  .steps { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; }
+  .steps li {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12.5px; color: var(--text);
+    padding: 6px 11px 6px 6px; border-radius: 999px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--line);
+    animation: fadeUp .4s both;
+  }
+  .steps li b {
+    width: 20px; height: 20px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 11px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff;
+  }
+  .steps .empty { color: var(--text-faint); font-size: 13px; padding-top: 4px; background: none; border: 0; }
+
+  /* ---------- SVG campus map ---------- */
+  .road-base { fill: none; stroke: #0b1530; stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; }
+  .road-top { fill: none; stroke: #22345a; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+  .road-dash { fill: none; stroke: rgba(148,170,214,0.16); stroke-width: 1.2; stroke-dasharray: 6 8; }
+  .subway-line { fill: none; stroke: #a78bfa; stroke-width: 3.4; stroke-dasharray: 8 6; stroke-linecap: round; }
+  .subway-end { fill: #0a1428; stroke: #a78bfa; stroke-width: 2.4; }
+
+  .bld { cursor: pointer; outline: none; }
+  .bld .body { stroke-width: 1.6; stroke-linejoin: round; transition: fill .4s ease, stroke .4s ease; }
+  .bld.n .body { fill: url(#northFill); stroke: rgba(245,184,65,0.55); }
+  .bld.s .body { fill: url(#southFill); stroke: rgba(94,234,212,0.45); }
+  .bld.h .body { fill: url(#heritFill); stroke: rgba(251,146,120,0.8); }
+  .bld.open .body { fill: rgba(245,184,65,0.07); stroke-dasharray: 4 4; }
+  .bld:hover .body, .bld:focus-visible .body { stroke: #38bdf8; stroke-width: 2.6; }
+  .bld.dest .body { fill: url(#destFill); stroke: var(--accent); animation: destPulse 1.4s ease-in-out infinite; }
+  @keyframes destPulse {
+    0%, 100% { stroke-width: 2; stroke: #38bdf8; filter: drop-shadow(0 0 2px rgba(56,189,248,0.6)); }
+    50% { stroke-width: 6; stroke: #a5f3fc; filter: drop-shadow(0 0 16px rgba(56,189,248,0.95)); }
+  }
+  .badge circle { stroke: #0a1428; stroke-width: 2.2; transition: fill .3s; }
+  .bld.n .badge circle { fill: #c2841f; }
+  .bld.s .badge circle { fill: #23806f; }
+  .bld.h .badge circle { fill: #c2412c; }
+  .bld.dest .badge circle { fill: #ffffff; }
+  .badge text { fill: #fff; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .bld.dest .badge text { fill: #0b3a5c; }
+
+  .solid-x { fill: rgba(148,170,214,0.09); stroke: rgba(148,170,214,0.26); stroke-width: 1.2; }
+  .faded { fill: rgba(148,170,214,0.035); stroke: rgba(148,170,214,0.16); stroke-width: 1; stroke-dasharray: 3 3; }
+  .poi circle { stroke: #0a1428; stroke-width: 1.5; }
+  .poi text, .map-text { font-size: 12px; font-weight: 600; fill: #8fa3c8; }
+  .gate rect { fill: #e6edf9; }
+  .gate text { fill: #0a1428; font-size: 11px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+  .zone-label { font-size: 15px; font-weight: 800; letter-spacing: 5px; }
+
+  #routeGlow { fill: none; stroke: rgba(56,189,248,0.3); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+  #routePath { fill: none; stroke: url(#routeGrad); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+  #walker { fill: #fff; stroke: var(--accent); stroke-width: 3; opacity: 0; }
+  #pin { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+  #pin.show { animation: pinDrop .55s cubic-bezier(.2,1.4,.4,1) forwards; }
+  @keyframes pinDrop { from { opacity: 0; transform: translateY(-18px) scale(0.6); } to { opacity: 1; transform: none; } }
+
+  .you-ring { fill: none; stroke: var(--gold); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: youPulse 2s ease-out infinite; }
+  @keyframes youPulse { from { opacity: 0.9; transform: scale(0.6); } to { opacity: 0; transform: scale(2.4); } }
+
+  .map-tip {
+    position: absolute; z-index: 5; pointer-events: none;
+    max-width: 260px; padding: 8px 11px; border-radius: 10px;
+    background: rgba(5, 10, 23, 0.92); border: 1px solid var(--line-strong);
+    font-size: 12px; line-height: 1.4; color: var(--text);
+    opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s;
+  }
+  .map-tip.show { opacity: 1; transform: none; }
+  .map-tip small { display: block; color: var(--text-dim); font-weight: 600; margin-top: 2px; }
+
+  .index-toggle {
+    position: absolute; right: 24px; top: 20px; z-index: 4;
+    height: 32px; padding: 0 12px; border-radius: 10px;
+    font: inherit; font-size: 12px; font-weight: 700; color: var(--text);
+    background: rgba(5, 10, 23, 0.8); border: 1px solid var(--line-strong); cursor: pointer;
+  }
+  .index-toggle:hover { border-color: rgba(56,189,248,0.6); }
+  .index-panel {
+    position: absolute; right: 24px; top: 58px; bottom: 20px; z-index: 4;
+    width: 270px; overflow-y: auto; padding: 10px 8px 10px 12px;
+    background: rgba(5, 10, 23, 0.94); border: 1px solid var(--line-strong); border-radius: 14px;
+    display: none;
+  }
+  .index-panel.open { display: block; animation: fadeUp .25s both; }
+  .index-panel h4 { font-size: 10.5px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--text-faint); margin: 8px 0 6px; }
+  .index-panel h4:first-child { margin-top: 0; }
+  .index-panel button {
+    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+    padding: 5px 6px; border: 0; border-radius: 8px; background: none; cursor: pointer;
+    font: inherit; font-size: 12.5px; color: var(--text);
+  }
+  .index-panel button:hover { background: rgba(56,189,248,0.12); }
+  .index-panel button i {
+    flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+    font-style: normal; font-size: 10.5px; font-weight: 800; color: #fff;
+  }
+  .index-panel .ix-n i { background: #c2841f; }
+  .index-panel .ix-s i { background: #23806f; }
+  .index-panel .ix-h i { background: #c2412c; }
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1100px) {
+    main.split { grid-template-columns: minmax(340px, 1fr) minmax(0, 1.1fr); }
+    .stats .stat:last-child { display: none; }
+  }
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100vh; padding: 10px; }
+    main.split { grid-template-columns: 1fr; }
+    .left { grid-template-rows: auto auto; }
+    .chat { height: 62vh; }
+    .right { grid-template-rows: auto auto auto; }
+    .map-wrap { height: 70vw; min-height: 320px; }
+    .clock { display: none; }
+    .brand p { display: none; }
+    .avatar-stage { height: 220px; }
+    .map-head { flex-wrap: wrap; }
+  }
+  @media (max-width: 520px) {
+    .top-actions .icon-btn span { display: none; }
+    .pill-status { display: none; }
+    .map-legend { display: none; }
+    .stats .stat { min-width: 70px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ================= HEADER ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">COEP</div>
+      <div>
+        <h1>Smart Campus Kiosk</h1>
+        <p>COEP Technological University · Multimodal RAG Assistant</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="clock" id="clock">--:--</div>
+      <div class="pill-status"><i></i>Online</div>
+      <button class="icon-btn" id="ttsBtn" title="Toggle voice output">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path id="ttsWave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+        <span id="ttsText">Voice on</span>
+      </button>
+      <button class="icon-btn" id="resetBtn" title="Start a new conversation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Reset</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="split">
+    <!-- ================= LEFT: AVATAR + CHAT ================= -->
+    <section class="card left">
+      <div class="avatar-stage">
+        <canvas id="avatar" aria-label="Animated AI campus assistant avatar"></canvas>
+        <div class="stage-overlay">
+          <span class="tag">Live Assistant</span>
+          <span class="tag state-tag" id="stateTag"><b></b><span id="stateText">Ready</span></span>
+        </div>
+        <div class="voice-bars" id="voiceBars"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="chat">
+        <div class="messages" id="messages" aria-live="polite"></div>
+
+        <div class="quick" id="quick">
+          <button data-q="Where is the T&P Cell?">T&amp;P Cell</button>
+          <button data-q="Dr. S.S. Ohol office">Dr. S.S. Ohol's cabin</button>
+          <button data-q="Where is the Mechanical Dept?">Mechanical Dept</button>
+          <button data-q="Where is NC 9?">NC 9 classroom</button>
+          <button data-q="Where is the examination section?">Exam section</button>
+          <button data-q="Boat Club canteen">Boat Club canteen</button>
+          <button data-q="How do I get admission for B.Tech?">Admissions</button>
+          <button data-q="Scholarships available for girls">Scholarships</button>
+          <button data-q="Where is the Meta canteen?">Meta canteen</button>
+          <button data-q="Academic calendar">Academic calendar</button>
+        </div>
+
+        <form class="composer" id="composer" autocomplete="off">
+          <div class="field">
+            <input id="input" type="text" placeholder="Ask about departments, faculty, hostels, admissions…" aria-label="Type your question" />
+          </div>
+          <button type="button" class="mic" id="micBtn" title="Speak your question">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></svg>
+          </button>
+          <button type="submit" class="send" title="Send">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= RIGHT: MAP ================= -->
+    <section class="card right">
+      <div class="map-head">
+        <div class="dest-wrap">
+          <div class="dest-kicker">Destination</div>
+          <div id="destLabel">Select a place or ask me</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Distance</small><strong id="distStat">—</strong></div>
+          <div class="stat"><small>Walk time</small><strong id="etaStat">—</strong></div>
+          <div class="stat"><small>Floor</small><strong id="floorStat">—</strong></div>
+        </div>
+      </div>
+
+      <div class="map-wrap" id="mapWrap">
+        <!-- Plan view, north up. Coordinates follow the COEP campus reference map (1 unit ≈ 0.44 m). -->
+        <svg id="campusMap" viewBox="22 73 1150 870" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive map of COEP Technological University, north and south campus">
+          <defs>
+            <linearGradient id="northFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3d2f17"/><stop offset="1" stop-color="#2a2011"/>
+            </linearGradient>
+            <linearGradient id="southFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#143a3a"/><stop offset="1" stop-color="#0e2b2c"/>
+            </linearGradient>
+            <linearGradient id="heritFill" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#5a2a22"/><stop offset="1" stop-color="#3f1c18"/>
+            </linearGradient>
+            <linearGradient id="destFill" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0e7fb5"/><stop offset="1" stop-color="#3b3fb8"/>
+            </linearGradient>
+            <linearGradient id="routeGrad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#fde68a"/><stop offset="0.35" stop-color="#38bdf8"/><stop offset="1" stop-color="#a5b4fc"/>
+            </linearGradient>
+            <linearGradient id="riverFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0f3354"/><stop offset="1" stop-color="#0c2745"/>
+            </linearGradient>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <circle cx="1" cy="1" r="1" fill="rgba(148,170,214,0.08)"/>
+            </pattern>
+          </defs>
+
+          <!-- ground -->
+          <rect x="22" y="73" width="1150" height="870" rx="16" fill="#0a1428"/>
+          <rect x="22" y="73" width="1150" height="870" rx="16" fill="url(#dotgrid)"/>
+
+          <!-- Mula river -->
+          <path d="M439 73 H1172 V345 L1060 344 L910 315 L750 260 L700 200 L560 155 L480 110 Z" fill="url(#riverFill)" stroke="rgba(56,189,248,0.25)" stroke-width="1.5"/>
+          <text x="760" y="165" class="zone-label" fill="#3f86b8" font-size="20" transform="rotate(-12 760 165)">MULA RIVER</text>
+
+          <!-- public roads, flyover and railway (outside campus) -->
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="28,96 170,285 300,440" stroke="#1a2846" stroke-width="40"/>
+            <polyline points="22,812 170,825 300,868 420,943" stroke="#17233f" stroke-width="34"/>
+          </g>
+          <polygon points="22,462 300,436 1172,652 1172,712 560,552 300,497 22,530" fill="#1a2846" stroke="#26385f" stroke-width="1.5"/>
+          <text x="668" y="562" class="map-text" font-size="12.5" letter-spacing="2.5" fill="#6f84ad" font-weight="800" transform="rotate(14 668 562)">VISVESVARAYA FLYOVER · NH 753F</text>
+          <text x="122" y="230" class="map-text" letter-spacing="2" fill="#6f84ad" font-weight="800" transform="rotate(53 122 230)">NH 65</text>
+          <g fill="none" stroke="rgba(148,170,214,0.3)" stroke-width="1.6" stroke-dasharray="7 5">
+            <polyline points="22,600 220,698 420,788 560,838 900,891 1172,870"/>
+            <polyline points="22,610 220,708 420,798 560,848 900,901 1172,880"/>
+          </g>
+
+          <!-- generated layers -->
+          <g id="lyrFaded"></g>
+          <g id="lyrRoads"></g>
+          <g id="lyrBuildings"></g>
+          <g id="lyrPoi"></g>
+
+          <text x="933" y="470" class="zone-label" fill="#c08a2c">NORTH CAMPUS</text>
+          <text x="968" y="860" class="zone-label" fill="#3f9a88">SOUTH CAMPUS</text>
+
+          <!-- route layer -->
+          <path id="routeGlow" d="" filter="url(#glow)"/>
+          <path id="routePath" d=""/>
+          <circle id="walker" r="7" cx="0" cy="0"/>
+
+          <!-- destination pin -->
+          <g id="pin">
+            <path d="M0 0 C-10 -14 -14 -20 -14 -28 A14 14 0 1 1 14 -28 C14 -20 10 -14 0 0 Z" fill="#38bdf8" stroke="#e0f7ff" stroke-width="2"/>
+            <circle cx="0" cy="-28" r="5.5" fill="#0a1428"/>
+          </g>
+
+          <!-- kiosk / you are here (position set from KIOSK in the script) -->
+          <g id="you">
+            <circle class="you-ring" r="12"/>
+            <circle r="9" fill="#f5b841" stroke="#fff5d6" stroke-width="3"/>
+            <rect x="-114" y="-11" width="100" height="22" rx="11" fill="rgba(5,10,23,0.88)" stroke="rgba(245,184,65,0.6)"/>
+            <text x="-64" y="4" text-anchor="middle" fill="#fde7b0" font-size="11.5" font-weight="800" letter-spacing="0.6">YOU ARE HERE</text>
+          </g>
+
+          <!-- compass -->
+          <g transform="translate(1135 120)" opacity="0.9">
+            <circle r="20" fill="rgba(5,10,23,0.75)" stroke="rgba(148,170,214,0.35)"/>
+            <path d="M0 -14 L6 4 L0 0 L-6 4 Z" fill="#f5b841"/>
+            <text y="15" text-anchor="middle" fill="#93a3c2" font-size="9" font-weight="800">N</text>
+          </g>
+
+          <!-- scale bar: 100 m ≈ 227 units -->
+          <g transform="translate(42 912)">
+            <rect x="-10" y="-22" width="250" height="40" rx="8" fill="rgba(5,10,23,0.7)"/>
+            <rect x="0" y="0" width="57" height="6" fill="#e6edf9"/><rect x="57" y="0" width="57" height="6" fill="#33466e"/>
+            <rect x="114" y="0" width="57" height="6" fill="#e6edf9"/><rect x="171" y="0" width="57" height="6" fill="#33466e"/>
+            <text x="0" y="-7" class="map-text" font-size="10">0</text>
+            <text x="114" y="-7" class="map-text" font-size="10" text-anchor="middle">50</text>
+            <text x="228" y="-7" class="map-text" font-size="10" text-anchor="end">100 m</text>
+          </g>
+        </svg>
+
+        <button class="index-toggle" id="indexToggle" aria-expanded="false" aria-controls="indexPanel">☰ Building index</button>
+        <div class="index-panel" id="indexPanel"></div>
+        <div class="map-tip" id="mapTip"></div>
+
+        <div class="map-legend">
+          <span><i style="background:#3d2f17;border:1px solid rgba(245,184,65,.6)"></i>North campus</span>
+          <span><i style="background:#143a3a;border:1px solid rgba(94,234,212,.5)"></i>South campus</span>
+          <span><i style="background:#5a2a22;border:1px solid rgba(251,146,120,.8)"></i>Main Building</span>
+          <span><i style="background:#a78bfa"></i>Subway</span>
+          <span><i style="background:linear-gradient(90deg,#38bdf8,#a5b4fc)"></i>Your route</span>
+        </div>
+        <div class="map-note">Positions approximate (±5 m) · not an official COEP map</div>
+      </div>
+
+      <div class="directions">
+        <h3>Directions</h3>
+        <ol class="steps" id="steps"><li class="empty">Ask a navigation question, tap a quick action, or click any building.</li></ol>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ======================================================================
+     CONFIG
+     Set RAG_ENDPOINT to your backend (e.g. "http://localhost:8000/query")
+     to answer with the live RAG pipeline. Expected response JSON:
+       { "answer": "...", "room": "<a DEST key, e.g. 'main', 'newmech'>" | null, "floor": "1st floor" | null }
+     Leave null to use the built-in campus knowledge base below.
+     ====================================================================== */
+  const RAG_ENDPOINT = null;
+
+  // Where the kiosk stands (map units). Default: inside Main Gate G1, in front of the Natu Building.
+  const KIOSK = { x: 347, y: 567 };
+
+  const METERS_PER_UNIT = 0.44;  // map units → metres (from the 100 m scale bar)
+  const WALK_SPEED = 1.3;        // metres per second
+  const ROUTE_MS = 2200;         // route drawing duration
+
+  /* ======================================================================
+     CAMPUS DATA — buildings (numbers match the campus reference map)
+     polys: building footprints · at: number badge · entry: door the route ends at
+     ====================================================================== */
+  const BUILDINGS = [
+    // ---------------- NORTH CAMPUS · river side ----------------
+    { id: "etc", num: 1, zone: "N", cls: "n", name: "E&TC Engineering (Old Building)", sub: "Electronics & Telecommunication",
+      polys: [[[170,192],[189,172],[296,262],[284,276],[286,284],[272,298]]], at: [230,231], entry: [222,246],
+      info: "All three floors share the same layout — faculty offices, labs and classrooms on every floor. Gate G4 is right beside it.",
+      floors: [["Ground – 2nd floor", "faculty offices, labs and classrooms (same layout on each floor)"]] },
+    { id: "etcx", num: 2, zone: "N", cls: "n", name: "E&TC Extension", sub: "Classrooms, labs & offices",
+      polys: [[[265,193],[297,158],[318,176],[307,189],[313,199],[296,224]]], at: [293,190], entry: [282,170],
+      info: "Extension block of the E&TC department with classrooms, labs and faculty offices." },
+    { id: "acad", num: 3, zone: "N", cls: "n", name: "Academic Complex", sub: "Classrooms NC 1–10 · Astronomy Club",
+      polys: [[[365,157],[375,147],[387,152],[407,132],[474,201],[452,222],[461,235],[452,245],[393,195]],
+              [[362,225],[372,214],[467,254],[460,264]]], at: [423,184], entry: [440,262],
+      info: "Main lecture-hall block for first-year and common classes. The Astronomy Club is here too.",
+      floors: [["Ground floor", "Mini Auditorium, Cognizant Computer Lab, Chemistry Lab"],
+               ["1st floor", "classrooms NC 1, NC 2, NC 3, NC 4"],
+               ["2nd floor", "classrooms NC 5, NC 6, NC 7, NC 8"],
+               ["3rd floor", "two big classrooms, NC 9 and NC 10"],
+               ["4th floor", "Applied Sciences faculty offices (e.g. Prof. Mahesh Shindikar)"]] },
+    { id: "instru", num: 4, zone: "N", cls: "n", name: "Instrumentation Engineering", sub: "Department",
+      polys: [[[349,308],[400,258],[430,284],[380,320]]], at: [390,291], entry: [372,318],
+      info: "Department of Instrumentation Engineering." },
+    { id: "compit", num: 5, zone: "N", cls: "n", name: "Computer Engineering & IT", sub: "Department building",
+      polys: [[[293,323],[318,300],[375,354],[350,378]]], at: [334,339], entry: [318,350],
+      info: "Computer Engineering & IT building. CS faculty offices are in the New CS Building (No. 12)." },
+    { id: "boatclub", num: 6, zone: "N", cls: "n", name: "Boat Club & Badminton Hall", sub: "Boat Club Canteen · Gym · Badminton",
+      polys: [[[485,223],[580,259],[562,305],[470,270]]], at: [523,264], entry: [520,292],
+      info: "The boats are kept right beside the building (Boat Shed, No. 7).",
+      floors: [["Ground floor", "Boat Club Canteen, Boat Club gym and the Boat Club office"],
+               ["1st floor", "badminton court"]] },
+    { id: "boatshed", num: 7, zone: "N", cls: "n open", name: "Boat Shed", sub: "Boats of the COEP Boat Club",
+      polys: [[[551,218],[582,226],[577,242],[547,234]]], at: [566,231], entry: [578,244],
+      info: "This is where the Boat Club keeps its boats, next to the Boat Club building and the river." },
+    { id: "bhau", num: 8, zone: "N", cls: "n", name: "Bhau Institute", sub: "Incubation centre · Gathrr",
+      polys: [[[584,250],[597,238],[612,255],[605,275],[637,275],[640,262],[657,261],[655,282],[635,303],[627,312],[602,312],[604,300],[590,295]]],
+      at: [614,284], entry: [615,312],
+      info: "Bhau Institute of Entrepreneurship, Leadership & Management — an independent incubation centre that mentors and supports student startups." },
+    { id: "appmech", num: 9, zone: "N", cls: "n", name: "Applied Mechanics", sub: "Civil Engineering Dept.",
+      polys: [[[469,310],[597,327],[595,356],[465,341]]], at: [531,333], entry: [530,319],
+      info: "Applied Mechanics building, part of the Civil Engineering Department." },
+    { id: "oldmech", num: 10, zone: "N", cls: "n", name: "Mechanical Engineering (Old Building)", sub: "Mech Dept · RAC Lab (Room 13)",
+      polys: [[[432,380],[607,409],[607,368],[640,371],[642,447],[427,415]]], at: [544,411], entry: [540,433],
+      info: "The original Mechanical Engineering building — the department's first. The RAC Lab is in Room 13.",
+      floors: [["Ground floor", "Board of Students' Development (BSD) office and subject labs, e.g. the turbines lab"],
+               ["1st floor", "conference room, CAD/CAM lab and faculty offices including the HOD, Dean and the department admin office"],
+               ["2nd floor", "Siemens lab, more faculty offices and classrooms"]] },
+    { id: "kirloskar", num: 11, zone: "N", cls: "n", name: "Kirloskar Engines Lab & Fluid Mechanics Lab", sub: "Mechanical labs",
+      polys: [[[457,342],[520,350],[517,372],[455,366]]], at: [487,357], entry: [456,356],
+      info: "Engines and fluid-mechanics labs of the Mechanical Engineering Department." },
+    { id: "newcs", num: 12, zone: "N", cls: "n", name: "New CS Building / Central Library", sub: "CS faculty · NC 25–26 · Library",
+      polys: [[[725,288],[821,325],[807,361],[792,356],[784,375],[815,390],[807,402],[685,360],[689,342],[720,352],[712,330],[730,330]]],
+      at: [758,345], entry: [688,352],
+      info: "Houses the Computer Science department and the Central Library.",
+      floors: [["Ground & 1st floor", "CS faculty offices"],
+               ["2nd floor", "under construction"],
+               ["3rd floor", "classrooms NC 25 and NC 26"],
+               ["4th & 5th floor", "same layout as the 3rd floor"]] },
+    { id: "ncc", num: 13, zone: "N", cls: "n", name: "NCC Unit", sub: "National Cadet Corps",
+      polys: [[[697,374],[752,387],[747,409],[692,394]]], at: [722,391], entry: [694,390],
+      info: "Office of the COEP NCC unit." },
+    { id: "newmech", num: 14, zone: "N", cls: "n", name: "New Mechanical Building", sub: "Team Octane · Hyperloop Lab · M.Tech",
+      polys: [[[682,409],[755,425],[762,397],[790,402],[796,420],[780,472],[677,440]]], at: [742,435], entry: [728,456],
+      info: "Gate G3 is right in front of it. The Hyperloop Lab is also in this building.",
+      floors: [["Ground floor", "faculty offices and the Team Octane club"],
+               ["1st floor", "M.Tech classrooms and faculty offices"],
+               ["2nd floor", "drawing hall, Amphenol Computer Lab and an M.Tech classroom"]] },
+
+    // ---------------- SOUTH CAMPUS · main side ----------------
+    { id: "main", num: 15, zone: "S", cls: "h", name: "Main Building", sub: "Heritage building · Administration",
+      polys: [[[570,635],[642,658],[630,695],[688,712],[677,752],[548,714]]], at: [610,697], entry: [598,650],
+      info: "In front of it are the Bharat Ratna Sir M. Visvesvaraya memorial and the entrance to the pedestrian subway that leads to the north campus.",
+      floors: [["Ground floor", "Student Section, T&P Cell, Alumni Office, Seminar Hall No. 2, Examination Section, MIS Office, Registrar's Office and Vice-Chancellor's Office"],
+               ["Top floor", "COEP Mitra (student wellness)"]] },
+    { id: "natu", num: 16, zone: "S", cls: "s", name: "Natu Building", sub: "Electrical Excellence Center",
+      polys: [[[297,578],[395,592],[389,629],[292,615]]], at: [343,604], entry: [345,586],
+      info: "Home of the Electrical Excellence Center. Main Gate G1 is right in front of it." },
+    { id: "elec", num: 17, zone: "S", cls: "s", name: "Electrical Engineering Department", sub: "Has its own garden",
+      polys: [[[360,640],[380,640],[382,627],[390,612],[425,614],[402,761],[364,755],[370,670],[357,667]]], at: [391,684], entry: [420,660],
+      info: "The Electrical department has its own garden (Electrical Dept. Garden) beside the building." },
+    { id: "accounts", num: 18, zone: "S", cls: "s", name: "Accounts, Scholarship & Inward Section", sub: "Fees · Scholarships · Inward/Outward",
+      polys: [[[475,615],[520,622],[507,672],[464,662]]], at: [490,643], entry: [494,618],
+      info: "Handles all scholarship and fee-related queries (accounts & finance) and the inward/outward office." },
+    { id: "toilet", num: 19, zone: "S", cls: "s", name: "Toilet Block", sub: "Washrooms",
+      polys: [[[460,677],[502,686],[492,721],[455,712]]], at: [478,699], entry: [474,718],
+      info: "Public toilet block." },
+    { id: "planning", num: 20, zone: "S", cls: "s", name: "Town & Country Planning", sub: "Dept. of Planning",
+      polys: [[[427,739],[476,750],[470,779],[420,769]]], at: [448,758], entry: [450,743],
+      info: "Department of Planning (Town & Country Planning)." },
+    { id: "newcivil", num: 21, zone: "S", cls: "s", name: "New Civil Department", sub: "Civil Engineering",
+      polys: [[[487,752],[580,770],[575,799],[480,779]]], at: [532,774], entry: [530,760],
+      info: "New building of the Civil Engineering Department." },
+    { id: "civil", num: 22, zone: "S", cls: "s", name: "Civil Engineering Department", sub: "Old Civil building",
+      polys: [[[562,772],[585,777],[583,790],[672,808],[665,838],[573,815]]], at: [622,811], entry: [625,792],
+      info: "The old Civil Engineering Department building." },
+    { id: "civilext", num: 23, zone: "S", cls: "s", name: "Civil Dept. Extension", sub: "Lecture halls",
+      polys: [[[677,822],[722,829],[717,854],[672,846]]], at: [697,838], entry: [700,825],
+      info: "Extension of the Civil department with lecture halls." },
+    { id: "audi", num: 24, zone: "S", cls: "s", name: "Main Auditorium", sub: "SBI Branch · Drama & Films Club",
+      polys: [[[737,640],[832,657],[822,698],[729,680]]], at: [780,670], entry: [780,646],
+      info: "The SBI branch and the Drama & Films Club are in this building." },
+    { id: "manu", num: 25, zone: "S", cls: "s", name: "Manufacturing Engineering", sub: "Production · ZEST office",
+      polys: [[[762,720],[815,726],[814,744],[910,765],[895,837],[724,800],[727,774],[745,776]]], at: [817,780], entry: [790,722],
+      info: "Manufacturing & Production Engineering; the ZEST office is here." },
+    { id: "seminar", num: 26, zone: "S", cls: "s", name: "Seminar Hall", sub: "Events & talks",
+      polys: [[[847,716],[900,724],[892,761],[837,750]]], at: [869,736], entry: [868,718],
+      info: "Campus seminar hall." },
+    { id: "meta", num: 27, zone: "S", cls: "s", name: "Metallurgy Department", sub: "Meta workshop",
+      polys: [[[862,656],[990,682],[985,709],[930,700],[925,730],[905,727],[909,695],[859,679]]], at: [926,687], entry: [920,666],
+      info: "Department of Metallurgy and Materials Science, with the Meta workshop." },
+    { id: "mba", num: 28, zone: "S", cls: "s", name: "MBA Building", sub: "Next to Gate G2",
+      polys: [[[1004,688],[1077,707],[1072,732],[1042,727],[1037,750],[995,744]]], at: [1032,716], entry: [1004,690],
+      info: "Right next to Gate G2 and the COEP bus stop." },
+    { id: "geology", num: 29, zone: "S", cls: "s", name: "Geology Museum", sub: "Museum",
+      polys: [[[172,542],[192,542],[192,534],[206,534],[207,591],[190,591],[190,574],[172,574]]], at: [191,562], entry: [190,536],
+      info: "The COEP Geology Museum." },
+    { id: "metacanteen", num: 30, zone: "S", cls: "s", name: "Meta Canteen", sub: "South canteen",
+      polys: [[[75,545],[159,594],[140,626],[59,574]]], at: [108,586], entry: [140,560],
+      info: "The south-campus canteen, widely known as the Meta Canteen." }
+  ];
+
+  // Unnamed campus blocks (drawn solid) and buildings outside / unlisted (drawn faded)
+  const UNNAMED = [
+    [[597,327],[617,332],[630,345],[638,350],[637,365],[595,360]],
+    [[531,359],[554,361],[552,384],[531,382]],
+    [[299,636],[355,642],[354,661],[299,655]],
+    [[282,695],[359,707],[356,731],[280,722]],
+    [[230,625],[260,629],[255,680],[225,676]]
+  ];
+  const FADED = [
+    [[362,220],[390,195],[415,220],[390,245]],
+    [[930,352],[967,362],[965,375],[996,385],[990,407],[923,386]],
+    [[235,560],[277,562],[287,577],[280,625],[227,622],[220,587]],
+    [[185,594],[215,595],[212,656],[162,654],[165,641],[185,641]],
+    [[952,754],[977,758],[974,771],[950,767]],
+    [[90,73],[112,73],[110,100],[88,100]], [[125,73],[150,73],[152,118],[127,120]], [[165,73],[190,73],[192,117],[167,119]],
+    [[140,740],[222,758],[217,778],[134,760]], [[290,760],[350,775],[345,790],[285,775]]
+  ];
+
+  // Other destinations (gates and landmarks)
+  const POINTS = {
+    g1: { name: "Main Gate (G1)", entry: [347,560], answer: "**Main Gate (G1)** is in front of the Natu Building on the south campus — this kiosk stands right inside it." },
+    g2: { name: "Gate G2", entry: [995,675], answer: "**Gate G2** is at the east end of the south campus, near the COEP bus stop and the MBA Building." },
+    g3: { name: "Gate G3", entry: [750,490], answer: "**Gate G3** is on the north campus, in front of the New Mechanical Building." },
+    g4: { name: "Gate G4", entry: [158,200], answer: "**Gate G4** is on the north campus beside the E&TC (Old Building), opening onto NH 65." },
+    busstop: { name: "COEP Bus Stop", entry: [1012,668], answer: "The **COEP bus stop** is just outside Gate G2, next to the MBA Building." },
+    subway: { name: "Pedestrian Subway", entry: [625,588], answer: "The **pedestrian subway** runs under the Visvesvaraya flyover and links the south campus (in front of the Main Building) with the north campus. Its south entrance is beside the Visvesvaraya memorial." },
+    memorial: { name: "Sir M. Visvesvaraya Memorial", entry: [640,618], answer: "The **Bharat Ratna Sir M. Visvesvaraya memorial** stands in front of the Main Building, beside the entrance to the pedestrian subway." }
+  };
+
+  // Rooms, offices and labs inside buildings
+  const PLACES = [
+    // Main Building
+    { re: /student section/i, name: "Student Section", b: "main", floor: "Ground floor" },
+    { re: /\bt\s?(&|and|n)\s?p\b|\btnp\b|training (and|&) placement|placement/i, name: "T&P Cell (Training & Placement)", b: "main", floor: "Ground floor" },
+    { re: /alumni/i, name: "Alumni Office", b: "main", floor: "Ground floor" },
+    { re: /seminar hall\s*(no\.?|number)?\s*-?\s*2\b/i, name: "Seminar Hall No. 2", b: "main", floor: "Ground floor" },
+    { re: /exam(ination)?s?\s*(section|cell|office|department|dept|branch)/i, name: "Examination Section", b: "main", floor: "Ground floor" },
+    { re: /\bmis\b/i, name: "MIS Office", b: "main", floor: "Ground floor" },
+    { re: /registrar/i, name: "Registrar's Office", b: "main", floor: "Ground floor" },
+    { re: /vice[- ]?chancellor|\bvc\b/i, name: "Vice-Chancellor's Office", b: "main", floor: "Ground floor" },
+    { re: /coep mitra|\bmitra\b|wellness|counsel+ing|counsellor|counselor|mental health/i, name: "COEP Mitra (student wellness)", b: "main", floor: "Top floor" },
+    // Boat Club
+    { re: /boat ?club canteen|boat canteen/i, name: "Boat Club Canteen", b: "boatclub", floor: "Ground floor" },
+    { re: /\bgym\b|gymnasium/i, name: "Boat Club Gym", b: "boatclub", floor: "Ground floor" },
+    { re: /boat ?club office/i, name: "Boat Club Office", b: "boatclub", floor: "Ground floor" },
+    { re: /badminton/i, name: "Badminton Court", b: "boatclub", floor: "1st floor" },
+    // Old Mechanical
+    { re: /board of student|student'?s? development|\bbsd\b/i, name: "Board of Students' Development (BSD) office", b: "oldmech", floor: "Ground floor" },
+    { re: /turbine/i, name: "Turbines Lab", b: "oldmech", floor: "Ground floor" },
+    { re: /\brac\b|room\s*(no\.?)?\s*13\b/i, name: "RAC Lab (Room 13)", b: "oldmech", floor: null },
+    { re: /conference room/i, name: "Mechanical Dept. Conference Room", b: "oldmech", floor: "1st floor" },
+    { re: /cad\s*\/?\s*-?\s*cam/i, name: "CAD/CAM Lab", b: "oldmech", floor: "1st floor" },
+    { re: /mech\w*.*(\bhod\b|dean|admin)|(\bhod\b|dean|admin office).*mech/i, name: "Mechanical HOD, Dean & Admin Office", b: "oldmech", floor: "1st floor" },
+    { re: /siemens/i, name: "Siemens Lab", b: "oldmech", floor: "2nd floor" },
+    // New Mechanical
+    { re: /octane/i, name: "Team Octane", b: "newmech", floor: "Ground floor" },
+    { re: /m\.?\s?tech/i, name: "M.Tech classrooms", b: "newmech", floor: "1st & 2nd floor" },
+    { re: /drawing hall/i, name: "Drawing Hall", b: "newmech", floor: "2nd floor" },
+    { re: /amphenol/i, name: "Amphenol Computer Lab", b: "newmech", floor: "2nd floor" },
+    { re: /hyperloop/i, name: "Hyperloop Lab", b: "newmech", floor: null },
+    { re: /\barsc\b/i, name: "ARSC Club", b: "newmech", floor: "2nd floor" },
+    // Academic Complex
+    { re: /mini\s*-?\s*(audi|auditorium)/i, name: "Mini Auditorium", b: "acad", floor: "Ground floor" },
+    { re: /cognizant/i, name: "Cognizant Computer Lab", b: "acad", floor: "Ground floor" },
+    { re: /chem(istry)?\s*lab/i, name: "Chemistry Lab", b: "acad", floor: "Ground floor" },
+    { re: /applied science/i, name: "Applied Sciences faculty offices", b: "acad", floor: "4th floor" },
+    { re: /astronomy/i, name: "Astronomy Club", b: "acad", floor: null },
+    // Others
+    { re: /library/i, name: "Central Library", b: "newcs", floor: null },
+    { re: /(\bcs\b|computer).*(faculty|staff|offices?|cabin)|(faculty|offices?|cabin).*(\bcs\b|computer)/i, name: "CS faculty offices", b: "newcs", floor: "Ground & 1st floor" },
+    { re: /\bsbi\b|\bbank\b|\batm\b/i, name: "SBI Branch", b: "audi", floor: null },
+    { re: /drama|film/i, name: "Drama & Films Club", b: "audi", floor: null },
+    { re: /zest/i, name: "ZEST office", b: "manu", floor: null },
+    { re: /meta(llurgy)? workshop/i, name: "Meta Workshop", b: "meta", floor: null },
+    { re: /electrical (dept\.? )?garden/i, name: "Electrical Dept. Garden", b: "elec", floor: null, where: "beside the" }
+  ];
+
+  // Faculty cabins (Mechanical Engineering unless noted). key = regex on the name; init = initials for same surnames
+  const FACULTY = [
+    { name: "Dr. N. K. Chougule", key: "chougule", b: "oldmech", floor: null, where: "Room 003, near the HOD cabin" },
+    { name: "Prof. Suhas S. Mohite", key: "mohite", b: "oldmech", floor: null, where: "opposite Prof. M. R. Nandgaonkar's cabin" },
+    { name: "Prof. M. J. Sable", key: "sable", b: null },
+    { name: "Prof. M. R. Nandgaonkar", key: "nandgaonkar", b: "oldmech", floor: null, where: "opposite Prof. S. S. Mohite's cabin" },
+    { name: "Dr. U. V. Pise", key: "pise", b: "newmech", floor: "1st floor", where: "last room on the floor" },
+    { name: "Dr. A. P. Bhattu", key: "bhattu", b: null },
+    { name: "Dr. M. P. Khond", key: "khond", b: "oldmech", floor: "Ground floor", where: "heritage building" },
+    { name: "Dr. V. K. Haribhakta", key: "haribhakta", b: "newmech", floor: "1st floor", where: "near Dr. U. V. Pise" },
+    { name: "Dr. S. S. Ohol", key: "ohol", b: "newmech", floor: "1st floor", note: "He guides the Robotics & AI projects." },
+    { name: "Dr. S. S. Pardeshi", key: "pardeshi", b: "newmech", floor: "Ground floor" },
+    { name: "Dr. S. V. Wagh", key: "wagh", b: "newmech", floor: "2nd floor", where: "behind Dr. U. V. Pise" },
+    { name: "Mr. N. P. Dale", key: "dale", b: "oldmech", floor: null, where: "near the HOD cabin" },
+    { name: "Mr. N. D. Dhote", key: "dhote", b: "kirloskar", floor: null },
+    { name: "Dr. P. S. Shinde", key: "shinde", init: "ps", b: "newmech", floor: "Ground floor" },
+    { name: "Dr. Mrs. S. S. Mundra", key: "mundra", b: "newmech", floor: "2nd floor", where: "next to Dr. S. V. Wagh" },
+    { name: "Mr. H. P. Shinde", key: "shinde", init: "hp", b: "newmech", floor: "1st floor", where: "next to the Team Octane lab" },
+    { name: "Dr. P. H. Selmokar", key: "selmokar", b: "newmech", floor: "Ground floor" },
+    { name: "Dr. Santosh Kumar", key: "santosh", b: "newmech", floor: "Ground floor", where: "directly below Dr. U. V. Pise" },
+    { name: "Dr. Tejas Pramod Naik", key: "tejas|naik", b: "kirloskar", floor: null, where: "next to Mr. N. D. Dhote" },
+    { name: "Dr. Anshul Ashok Jain", key: "anshul|jain", b: "newmech", floor: "2nd floor", where: "next to the ARSC Club" },
+    { name: "Dr. Akshay S. Desai", key: "akshay|desai", b: "newmech", floor: "2nd floor" },
+    { name: "Dr. Saurabh Sharma", key: "saurabh|sharma", b: "newmech", floor: "2nd floor", where: "next to Dr. S. S. Ohol's cabin" },
+    { name: "Dr. Vibhav S. Ambardekar", key: "vibhav|ambardekar", b: "oldmech", floor: "1st floor", where: "shared with Mr. S. S. Deshpande" },
+    { name: "Mr. Sanjay S. Deshpande", key: "deshpande", b: "oldmech", floor: "1st floor", where: "shared with Dr. V. S. Ambardekar" },
+    { name: "Mr. Vipin Palande", key: "vipin|palande", b: "oldmech", floor: null, where: "next to Mr. S. S. Deshpande's cabin" },
+    { name: "Mr. Manoj Gokhale", key: "gokhale", b: "kirloskar", floor: null, where: "with Dr. Tejas Naik" },
+    { name: "Mrs. Rupali S. Sewane", key: "rupali|sewane", b: "newmech", floor: "2nd floor", where: "behind Dr. Saurabh Sharma's lab" },
+    { name: "Prof. Mahesh Shindikar", key: "shindikar", dept: "Applied Sciences", b: "acad", floor: "4th floor" }
+  ];
+
+  // Order in which buildings are matched by name (more specific first)
+  const BUILDING_MATCH = [
+    ["etcx", /(e\s?(&|and)\s?tc|\bentc\b|\bextc\b|electronics).*extension|extension.*(e\s?(&|and)\s?tc|\bentc\b|\bextc\b|electronics)/i],
+    ["etc", /e\s?(&|and)\s?tc|\bentc\b|\bextc\b|electronics|telecom/i],
+    ["acad", /academic complex|\bacademic\b/i],
+    ["instru", /instru/i],
+    ["compit", /computer engineering (and|&) it|\bit (dept|department)|information technology|old (cs|comp)/i],
+    ["boatshed", /boat shed|\bboats\b|rowing/i],
+    ["boatclub", /boat ?club/i],
+    ["bhau", /bhau|incubat|start-?ups?|gathrr|entrepreneur/i],
+    ["appmech", /applied mech/i],
+    ["newmech", /new mech/i],
+    ["kirloskar", /kirloskar|fluid mech|engines? lab/i],
+    ["oldmech", /old mech|mechanical|\bmech\b/i],
+    ["newcs", /new cs|\bcs\b|computer|\bcse\b/i],
+    ["ncc", /\bncc\b/i],
+    ["main", /main building|heritage|administration|\badmin\b|director/i],
+    ["natu", /natu|electrical excellence/i],
+    ["elec", /electrical|\beee?\b/i],
+    ["accounts", /accounts?|inward|outward|finance/i],
+    ["toilet", /toilet|washroom|restroom|lavatory/i],
+    ["planning", /planning|town (and|&) country/i],
+    ["civilext", /civil.*(extension|lecture)|lecture halls?/i],
+    ["newcivil", /new civil/i],
+    ["civil", /civil/i],
+    ["audi", /auditorium|\baudi\b/i],
+    ["manu", /manufactur|\bmanu\b|production/i],
+    ["seminar", /seminar hall/i],
+    ["metacanteen", /meta canteen|south canteen/i],
+    ["meta", /metallurg|\bmeta\b/i],
+    ["mba", /\bmba\b|management/i],
+    ["geology", /geology|museum/i]
+  ];
+
+  const POINT_MATCH = [
+    ["g1", /main gate|\bg1\b|gate\s*(no\.?\s*)?1\b/i],
+    ["g2", /\bg2\b|gate\s*(no\.?\s*)?2\b/i],
+    ["g3", /\bg3\b|gate\s*(no\.?\s*)?3\b/i],
+    ["g4", /\bg4\b|gate\s*(no\.?\s*)?4\b/i],
+    ["busstop", /bus stop|\bbus\b/i],
+    ["subway", /subway|underpass|north campus/i],
+    ["memorial", /memorial|statue/i]
+  ];
+
+  // Informational intents
+  const INTENTS = [
+    { re: /\badmission|\bcap\b|\bcet\b|\bjee\b|eligib|brochure|\bapply\b/i, room: "main", floor: "Ground floor", label: "Student Section · Main Building",
+      answer: "Undergraduate B.Tech admissions at COEP Tech are done through Maharashtra's **Centralised Admission Process (CAP)**, based on MHT-CET / JEE Main scores. Eligibility criteria and the admission brochure are published on the official website, **coep.org.in**. For in-person help, visit the **Student Section** on the ground floor of the Main Building — I've shown the route." },
+    { re: /scholarship|financial aid|fee waiver|freeship|\bfees?\b/i, room: "accounts", label: "Accounts, Scholarship & Inward Section",
+      answer: "Scholarships open to women students include the **AICTE Pragati** scholarship, the **Kotak Kanya** scholarship and the **Leela Poonawalla Foundation** scholarship, alongside Maharashtra government schemes on the **MahaDBT** portal. All scholarship and fee queries are handled at the **Accounts, Scholarship & Inward Section** (No. 18), just south of the main road — I've drawn the route." },
+    { re: /calendar|time\s?table|\bexams?\b|schedule|semester dates/i, room: "main", floor: "Ground floor", label: "Examination Section · Main Building",
+      answer: "The **academic calendar** and examination timetables are published as PDF documents in the Academics and Examination sections of **coep.org.in**. For exam queries in person, the **Examination Section** is on the ground floor of the Main Building." },
+    { re: /hostel|accommodation|residence|\bmess\b/i, room: null,
+      answer: "The hostels aren't on this campus map. Hostel admission is handled after your academic admission — for allotment and fee details, check the hostel section of **coep.org.in**, or ask at the **Student Section** in the Main Building." },
+    { re: /metro/i, room: null,
+      answer: "**District Court Metro** station is just south of the campus, across the railway line from the south campus. From the kiosk, leave by the Main Gate (G1) and follow the signs to the station." }
+  ];
+  const CANTEEN = { re: /canteen|\bfood\b|\beat\b|snacks?|lunch|breakfast|\btea\b|coffee|hungry/i, room: "metacanteen",
+    answer: "There are two canteens: the **Meta Canteen** (south canteen) on the west side of the south campus, and the **Boat Club Canteen** on the ground floor of the Boat Club on the north campus. The Meta Canteen is closer to this kiosk — I've shown the route." };
+  const SMALL_TALK = [
+    { re: /who are you|your name|about you|what are you/i,
+      answer: "I'm the **AI Campus Assistant** — a multimodal kiosk that answers questions using Retrieval-Augmented Generation over indexed university data, speaks through this avatar, and guides you on the live campus map." },
+    { re: /\bhelp\b|what can you do|options|menu/i,
+      answer: "I can find **departments, labs, classrooms (NC rooms) and faculty cabins**, show **offices** like the T&P Cell, Exam Section and Registrar, and give information on **admissions and scholarships**. Try a quick action below, open the **Building index**, or click any building on the map." },
+    { re: /^\s*(hi|hello|hey|namaste|hii+|good (morning|afternoon|evening))\b/i,
+      answer: "Hello! Welcome to COEP Technological University. What can I help you find today?" },
+    { re: /thank|thanks|thx|great|awesome/i,
+      answer: "You're welcome! Have a great day on campus. Ask me anything else whenever you need." }
+  ];
+
+  const FALLBACK = "I couldn't find that in my campus knowledge base yet. Try asking about a **department**, a **faculty cabin**, an **NC classroom**, an **office** like the T&P Cell or Exam Section, **admissions** or **scholarships** — or tap a building on the map.";
+
+  /* ---------- lookups ---------- */
+  const B = Object.fromEntries(BUILDINGS.map(b => [b.id, b]));
+  const DEST = { ...B };
+  for (const [k, p] of Object.entries(POINTS)) DEST[k] = { id: k, point: true, ...p };
+  const ZONE = { N: "north campus", S: "south campus" };
+
+  function floorsText(b) {
+    if (!b.floors) return "";
+    return "\n" + b.floors.map(([f, t]) => `• **${f}:** ${t}`).join("\n");
+  }
+  function buildingAnswer(id) {
+    const b = B[id];
+    return `**${b.name}** — No. ${b.num} on the ${ZONE[b.zone]}. ${b.info || ""}${floorsText(b)}`;
+  }
+  function wherePhrase(floor, custom) {
+    if (custom) return custom;
+    if (!floor) return "in the";
+    return `on the ${floor.replace(/ floor$/, "").replace(/^(\w)/, c => c.toLowerCase())} floor of the`;
+  }
+
+  function matchFaculty(q) {
+    const nq = q.toLowerCase().replace(/[.,]/g, " ").replace(/\s+/g, " ");
+    let hits = FACULTY.filter(f => new RegExp(`\\b(${f.key})\\b`).test(nq));
+    if (hits.length > 1) {
+      const compact = nq.replace(/\s+/g, "");
+      const narrowed = hits.filter(f => f.init && new RegExp(f.init + "(" + f.key + ")").test(compact));
+      if (narrowed.length === 1) hits = narrowed;
+    }
+    if (!hits.length) return null;
+    if (hits.length > 1) {
+      const list = hits.map(f => `**${f.name}** — ${B[f.b] ? B[f.b].name : "location not recorded"}${f.floor ? ", " + f.floor : ""}${f.where ? " (" + f.where + ")" : ""}`).join("\n");
+      return { answer: "I found more than one faculty member with that name:\n" + list + "\nTell me the initials and I'll draw the route.", room: null };
+    }
+    const f = hits[0];
+    if (!f.b) {
+      return { answer: `**${f.name}** is Mechanical Engineering faculty, but the cabin location isn't in my records yet. The department admin office on the 1st floor of the **Mechanical Engineering (Old Building)** can direct you — I've shown the route.`,
+               room: "oldmech", floor: "1st floor", label: "Mech Dept admin office" };
+    }
+    const b = B[f.b];
+    const detail = [f.floor, f.where].filter(Boolean).join(", ");
+    return {
+      answer: `**${f.name}** — ${f.dept || "Mechanical Engineering"} faculty. Cabin: **${b.name}**${detail ? ", " + detail : ""}. ${f.note ? f.note + " " : ""}I've traced the route to the building — it's a good idea to confirm availability with the department office before visiting.`,
+      room: f.b, floor: f.floor, label: `${f.name} · ${b.name}`
+    };
+  }
+
+  function matchNC(q) {
+    const m = q.match(/\bnc\s*-?\s*(\d{1,2})\b/i);
+    if (!m) return null;
+    const n = +m[1];
+    let b = null, floor = null;
+    if (n >= 1 && n <= 4) { b = "acad"; floor = "1st floor"; }
+    else if (n <= 8 && n >= 5) { b = "acad"; floor = "2nd floor"; }
+    else if (n === 9 || n === 10) { b = "acad"; floor = "3rd floor"; }
+    else if (n === 25 || n === 26) { b = "newcs"; floor = "3rd floor"; }
+    if (!b) return { answer: `I don't have **NC ${n}** on record yet. NC 1–10 are in the **Academic Complex** and NC 25–26 are in the **New CS Building**.`, room: null };
+    return { answer: `Classroom **NC ${n}** is on the **${floor}** of the **${B[b].name}** (north campus). Take the pedestrian subway under the flyover — I've drawn the route.`,
+             room: b, floor, label: `NC ${n} · ${B[b].name}` };
+  }
+
+  function localAnswer(q) {
+    const fac = matchFaculty(q); if (fac) return fac;
+    const nc = matchNC(q); if (nc) return nc;
+    const place = PLACES.find(p => p.re.test(q));
+    if (place) {
+      const b = B[place.b];
+      return { answer: `**${place.name}** is ${wherePhrase(place.floor, place.where)} **${b.name}** (No. ${b.num}, ${ZONE[b.zone]}). I've drawn the route on the map.`,
+               room: place.b, floor: place.floor, label: `${place.name} · ${b.name}` };
+    }
+    const intent = INTENTS.find(i => i.re.test(q));
+    if (intent) return { answer: intent.answer, room: intent.room, floor: intent.floor, label: intent.label };
+    const pt = POINT_MATCH.find(([, re]) => re.test(q));
+    if (pt) return { answer: POINTS[pt[0]].answer, room: pt[0] };
+    const bm = BUILDING_MATCH.find(([, re]) => re.test(q));
+    if (bm) return { answer: buildingAnswer(bm[0]), room: bm[0] };
+    if (CANTEEN.re.test(q)) return { answer: CANTEEN.answer, room: CANTEEN.room };
+    const talk = SMALL_TALK.find(i => i.re.test(q));
+    if (talk) return { answer: talk.answer, room: null };
+    return { answer: FALLBACK, room: null };
+  }
+
+  async function getAnswer(q) {
+    if (RAG_ENDPOINT) {
+      try {
+        const res = await fetch(RAG_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: q })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const local = localAnswer(q);
+        const room = (data.room && DEST[data.room]) ? data.room : local.room;
+        return { answer: data.answer || FALLBACK, room, floor: data.floor || (room === local.room ? local.floor : null), label: room === local.room ? local.label : null };
+      } catch (err) {
+        console.warn("RAG backend unavailable, using local knowledge base:", err);
+      }
+    }
+    return localAnswer(q);
+  }
+
+  /* ======================================================================
+     UTILITIES
+     ====================================================================== */
+  const $ = (s) => document.querySelector(s);
+  const escapeHTML = (s) => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const richText = (s) => escapeHTML(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
+  const plainText = (s) => s.replace(/\*\*/g, "").replace(/coep\.org\.in/gi, "the C O E P website").replace(/E&TC/g, "E and T C").replace(/T&P/g, "T and P").replace(/\bNC (\d+)/g, "N C $1").replace(/•/g, "").replace(/&/g, " and ");
+  const timeNow = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  // Clock
+  const clockEl = $("#clock");
+  const tickClock = () => {
+    clockEl.textContent = new Date().toLocaleString([], { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  };
+  tickClock(); setInterval(tickClock, 15000);
+
+  /* ======================================================================
+     AVATAR — procedural 2D canvas face
+     ====================================================================== */
+  const canvas = $("#avatar");
+  const ctx = canvas.getContext("2d");
+  let W = 0, H = 0, DPR = 1;
+
+  const face = {
+    speaking: false,
+    mouthOpen: 0,
+    blink: 0,            // 0 = open, 1 = closed
+    nextBlink: 1.5,
+    blinkStart: -1,
+    gaze: { x: 0, y: 0 },
+    gazeTarget: { x: 0, y: 0 },
+    nextGlance: 2,
+    browLift: 0,
+    speakStart: 0
+  };
+  let headBobY = 0;
+
+  function resizeCanvas() {
+    const r = canvas.getBoundingClientRect();
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function ellipse(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); }
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  const SKIN_LIGHT = "#f3c9a2", SKIN_MID = "#dca27a", SKIN_DARK = "#b67a55", SKIN_SHADOW = "#9c6546";
+
+  function drawBackground(t) {
+    // soft halo
+    const g = ctx.createRadialGradient(200, 130, 10, 200, 130, 170);
+    g.addColorStop(0, "rgba(56,189,248,0.22)");
+    g.addColorStop(1, "rgba(56,189,248,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 400, 300);
+
+    // rotating holo rings
+    ctx.save();
+    ctx.translate(200, 128);
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 3; i++) {
+      const r = 104 + i * 14;
+      const rot = t * (0.25 + i * 0.12) * (i % 2 ? -1 : 1);
+      ctx.strokeStyle = `rgba(${i === 1 ? "165,180,252" : "56,189,248"},${0.28 - i * 0.07})`;
+      for (let s = 0; s < 3; s++) {
+        ctx.beginPath();
+        const a = rot + s * (Math.PI * 2 / 3);
+        ctx.arc(0, 0, r, a, a + 0.9 + (face.speaking ? 0.35 * Math.sin(t * 4 + i) : 0));
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawBody() {
+    // neck
+    const ng = ctx.createLinearGradient(0, 180, 0, 230);
+    ng.addColorStop(0, SKIN_SHADOW); ng.addColorStop(1, SKIN_MID);
+    ctx.fillStyle = ng;
+    ctx.beginPath();
+    ctx.moveTo(178, 186); ctx.lineTo(222, 186); ctx.lineTo(226, 228); ctx.lineTo(174, 228); ctx.closePath();
+    ctx.fill();
+
+    // blazer
+    const bg = ctx.createLinearGradient(0, 210, 0, 300);
+    bg.addColorStop(0, "#23407f"); bg.addColorStop(1, "#0f1e46");
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.moveTo(78, 305);
+    ctx.bezierCurveTo(88, 246, 130, 222, 176, 216);
+    ctx.lineTo(200, 262);
+    ctx.lineTo(224, 216);
+    ctx.bezierCurveTo(270, 222, 312, 246, 322, 305);
+    ctx.closePath();
+    ctx.fill();
+
+    // shirt V
+    ctx.fillStyle = "#eef3fb";
+    ctx.beginPath();
+    ctx.moveTo(176, 216); ctx.lineTo(200, 262); ctx.lineTo(224, 216); ctx.lineTo(214, 212); ctx.lineTo(200, 232); ctx.lineTo(186, 212); ctx.closePath();
+    ctx.fill();
+
+    // tie
+    ctx.fillStyle = "#f5b841";
+    ctx.beginPath();
+    ctx.moveTo(195, 232); ctx.lineTo(205, 232); ctx.lineTo(208, 262); ctx.lineTo(200, 272); ctx.lineTo(192, 262); ctx.closePath();
+    ctx.fill();
+
+    // lapels
+    ctx.strokeStyle = "rgba(165,180,252,0.35)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(176, 216); ctx.lineTo(192, 268); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(224, 216); ctx.lineTo(208, 268); ctx.stroke();
+
+    // lapel badge
+    ctx.fillStyle = "#38bdf8";
+    ellipse(252, 250, 5, 5); ctx.fill();
+  }
+
+  function drawHead(t) {
+    // ears
+    ctx.fillStyle = SKIN_MID;
+    ellipse(137, 134, 10, 17); ctx.fill();
+    ellipse(263, 134, 10, 17); ctx.fill();
+    ctx.fillStyle = SKIN_DARK;
+    ellipse(139, 134, 5, 10); ctx.fill();
+    ellipse(261, 134, 5, 10); ctx.fill();
+
+    // skull / face shape
+    const hg = ctx.createRadialGradient(185, 105, 10, 200, 130, 95);
+    hg.addColorStop(0, SKIN_LIGHT);
+    hg.addColorStop(0.6, SKIN_MID);
+    hg.addColorStop(1, SKIN_DARK);
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.moveTo(200, 50);
+    ctx.bezierCurveTo(250, 50, 266, 90, 264, 128);
+    ctx.bezierCurveTo(262, 170, 238, 200, 200, 206);
+    ctx.bezierCurveTo(162, 200, 138, 170, 136, 128);
+    ctx.bezierCurveTo(134, 90, 150, 50, 200, 50);
+    ctx.closePath();
+    ctx.fill();
+
+    // jaw shadow
+    ctx.save();
+    ctx.clip();
+    const jg = ctx.createLinearGradient(0, 170, 0, 210);
+    jg.addColorStop(0, "rgba(156,101,70,0)");
+    jg.addColorStop(1, "rgba(156,101,70,0.45)");
+    ctx.fillStyle = jg;
+    ctx.fillRect(130, 165, 140, 45);
+    ctx.restore();
+
+    // cheeks
+    for (const cx of [160, 240]) {
+      const cg = ctx.createRadialGradient(cx, 158, 2, cx, 158, 22);
+      cg.addColorStop(0, "rgba(232,120,110,0.28)");
+      cg.addColorStop(1, "rgba(232,120,110,0)");
+      ctx.fillStyle = cg;
+      ellipse(cx, 158, 22, 16); ctx.fill();
+    }
+
+    // hair
+    const hair = ctx.createLinearGradient(0, 36, 0, 120);
+    hair.addColorStop(0, "#2a211c"); hair.addColorStop(1, "#151010");
+    ctx.fillStyle = hair;
+    ctx.beginPath();
+    ctx.moveTo(134, 124);
+    ctx.bezierCurveTo(126, 62, 168, 34, 206, 38);
+    ctx.bezierCurveTo(250, 40, 276, 72, 266, 124);
+    ctx.bezierCurveTo(260, 98, 248, 82, 230, 76);
+    ctx.bezierCurveTo(206, 90, 172, 86, 150, 92);
+    ctx.bezierCurveTo(141, 100, 137, 110, 134, 124);
+    ctx.closePath();
+    ctx.fill();
+    // hair sheen
+    ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(165, 56); ctx.quadraticCurveTo(200, 44, 238, 58); ctx.stroke();
+
+    drawBrows();
+    drawEyes();
+    drawNose();
+    drawMouth();
+  }
+
+  function drawBrows() {
+    const lift = face.browLift;
+    ctx.strokeStyle = "#2a1d17"; ctx.lineWidth = 4.2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(159, 107 - lift); ctx.quadraticCurveTo(174, 97 - lift * 1.5, 190, 103 - lift); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(210, 103 - lift); ctx.quadraticCurveTo(226, 97 - lift * 1.5, 241, 107 - lift); ctx.stroke();
+  }
+
+  function drawEyes() {
+    const eyes = [176, 224];
+    const ey = 124, rx = 13, ry = 8.2;
+    const baseLid = 0.14;
+    const lid = Math.min(1, baseLid + face.blink * (1 - baseLid));
+
+    for (const ex of eyes) {
+      // socket shadow
+      const sg = ctx.createRadialGradient(ex, ey - 2, 4, ex, ey, 20);
+      sg.addColorStop(0, "rgba(120,70,50,0.18)"); sg.addColorStop(1, "rgba(120,70,50,0)");
+      ctx.fillStyle = sg; ellipse(ex, ey, 20, 14); ctx.fill();
+
+      ctx.save();
+      ellipse(ex, ey, rx, ry);
+      ctx.fillStyle = "#fbfbf8";
+      ctx.fill();
+      ctx.clip();
+
+      // iris
+      const ix = ex + face.gaze.x * 5, iy = ey + face.gaze.y * 2.6;
+      const ig = ctx.createRadialGradient(ix, iy, 1, ix, iy, 7.2);
+      ig.addColorStop(0, "#8a5a33");
+      ig.addColorStop(0.55, "#5b3920");
+      ig.addColorStop(0.9, "#2e1c10");
+      ig.addColorStop(1, "#1a0f08");
+      ctx.fillStyle = ig;
+      ellipse(ix, iy, 7.2, 7.2); ctx.fill();
+      // pupil
+      ctx.fillStyle = "#0b0706";
+      ellipse(ix, iy, 3.3, 3.3); ctx.fill();
+      // dual specular highlights
+      ctx.fillStyle = "rgba(255,255,255,0.95)";
+      ellipse(ix - 2.6, iy - 2.6, 1.9, 1.9); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      ellipse(ix + 2.2, iy + 2, 0.95, 0.95); ctx.fill();
+
+      // upper eyelid
+      const lidBottom = ey - ry + 2 * ry * lid;
+      ctx.fillStyle = SKIN_MID;
+      ctx.fillRect(ex - rx - 2, ey - ry - 3, rx * 2 + 4, lidBottom - (ey - ry - 3));
+      ctx.restore();
+
+      // lash line
+      ctx.strokeStyle = "#241612"; ctx.lineWidth = 2; ctx.lineCap = "round";
+      if (lid > 0.85) {
+        ctx.beginPath(); ctx.moveTo(ex - rx, ey + 1); ctx.quadraticCurveTo(ex, ey + 4, ex + rx, ey + 1); ctx.stroke();
+      } else {
+        const ly = ey - ry + 2 * ry * lid;
+        ctx.beginPath();
+        ctx.moveTo(ex - rx, ey);
+        ctx.quadraticCurveTo(ex, ly - 3 * (1 - lid), ex + rx, ey);
+        ctx.stroke();
+        // crease
+        ctx.strokeStyle = "rgba(120,70,50,0.45)"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(ex - rx + 2, ey - ry - 1); ctx.quadraticCurveTo(ex, ey - ry - 6, ex + rx - 2, ey - ry - 1); ctx.stroke();
+      }
+    }
+  }
+
+  function drawNose() {
+    ctx.strokeStyle = "rgba(150,95,65,0.55)"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(195, 122); ctx.quadraticCurveTo(191, 142, 190, 154); ctx.stroke();
+    // bridge highlight
+    ctx.strokeStyle = "rgba(255,230,205,0.4)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(201, 124); ctx.quadraticCurveTo(203, 140, 202, 150); ctx.stroke();
+    // tip shadow & nostrils
+    const tg = ctx.createRadialGradient(200, 157, 1, 200, 157, 12);
+    tg.addColorStop(0, "rgba(150,95,65,0.35)"); tg.addColorStop(1, "rgba(150,95,65,0)");
+    ctx.fillStyle = tg; ellipse(200, 157, 13, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(120,70,45,0.7)"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(189, 156); ctx.quadraticCurveTo(200, 163, 211, 156); ctx.stroke();
+    ctx.fillStyle = "rgba(90,50,35,0.55)";
+    ellipse(194, 158, 2.4, 1.3); ctx.fill();
+    ellipse(206, 158, 2.4, 1.3); ctx.fill();
+  }
+
+  function drawMouth() {
+    const o = face.mouthOpen;           // 0..1
+    const cx = 200, my = 178;
+    const half = 17 - o * 2;            // mouth narrows slightly as it opens
+    const h = 1 + o * 13;               // opening depth
+    const smile = 2.5 * (1 - o);
+
+    // inner mouth
+    if (o > 0.03) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - half, my);
+      ctx.quadraticCurveTo(cx, my - 3 - o * 1.5, cx + half, my);
+      ctx.quadraticCurveTo(cx, my + h * 1.5, cx - half, my);
+      ctx.closePath();
+      ctx.fillStyle = "#3d1015";
+      ctx.fill();
+      ctx.clip();
+      // upper teeth
+      ctx.fillStyle = "#f4f1ea";
+      ctx.fillRect(cx - half + 3, my - 5, (half - 3) * 2, 4 + o * 2.5);
+      ctx.strokeStyle = "rgba(0,0,0,0.08)"; ctx.lineWidth = 0.8;
+      for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(cx + i * 5, my - 5); ctx.lineTo(cx + i * 5, my - 1 + o * 2.5); ctx.stroke(); }
+      // tongue
+      ctx.fillStyle = "#b8525a";
+      ellipse(cx, my + h * 0.95, half * 0.7, 5 + o * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // upper lip
+    ctx.fillStyle = "#b8645c";
+    ctx.beginPath();
+    ctx.moveTo(cx - half - 2, my - smile * 0.4);
+    ctx.quadraticCurveTo(cx - 9, my - 8, cx, my - 5.5);
+    ctx.quadraticCurveTo(cx + 9, my - 8, cx + half + 2, my - smile * 0.4);
+    ctx.quadraticCurveTo(cx, my - 2 - o * 1.5, cx - half - 2, my - smile * 0.4);
+    ctx.closePath();
+    ctx.fill();
+
+    // lower lip
+    const lg = ctx.createLinearGradient(0, my, 0, my + h + 10);
+    lg.addColorStop(0, "#c4716a"); lg.addColorStop(1, "#a8574f");
+    ctx.fillStyle = lg;
+    ctx.beginPath();
+    ctx.moveTo(cx - half - 2, my - smile * 0.4);
+    ctx.quadraticCurveTo(cx, my + h * 1.5 + smile, cx + half + 2, my - smile * 0.4);
+    ctx.quadraticCurveTo(cx, my + h * 1.5 + 13 + smile, cx - half - 2, my - smile * 0.4);
+    ctx.closePath();
+    ctx.fill();
+
+    // lip line when closed
+    if (o <= 0.03) {
+      ctx.strokeStyle = "#6e2b2b"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - half - 1, my - smile * 0.4);
+      ctx.quadraticCurveTo(cx, my + smile + 1, cx + half + 1, my - smile * 0.4);
+      ctx.stroke();
+    }
+    // lower lip highlight
+    ctx.fillStyle = "rgba(255,220,210,0.25)";
+    ellipse(cx, my + h * 0.75 + 6, 7, 1.6); ctx.fill();
+  }
+
+  function drawNameplate(t) {
+    const x = 116, y = 270, w = 168, h = 24;
+    const g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, "rgba(10,20,45,0.92)");
+    g.addColorStop(1, "rgba(24,40,86,0.92)");
+    roundRect(x, y, w, h, 12);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = "rgba(56,189,248,0.55)"; ctx.lineWidth = 1; ctx.stroke();
+    const pulse = 0.55 + 0.45 * Math.sin(t * 3);
+    ctx.fillStyle = face.speaking ? `rgba(56,189,248,${0.6 + 0.4 * pulse})` : `rgba(52,211,153,${0.5 + 0.5 * pulse})`;
+    ellipse(x + 15, y + h / 2, 3.5, 3.5); ctx.fill();
+    ctx.fillStyle = "#e6edf9";
+    ctx.font = "700 11.5px 'Plus Jakarta Sans', system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("AI Campus Assistant", x + w / 2 + 6, y + h / 2 + 0.5);
+  }
+
+  function updateFace(t, dt) {
+    // Idle breathing
+    headBobY = Math.sin(t * 1.6) * 3 + (face.speaking ? Math.sin(t * 5.2) * 0.8 : 0);
+
+    // Blinking
+    if (face.blinkStart < 0 && t >= face.nextBlink) face.blinkStart = t;
+    if (face.blinkStart >= 0) {
+      const p = (t - face.blinkStart) / 0.16;
+      face.blink = p < 0.5 ? p * 2 : Math.max(0, 2 - p * 2);
+      if (p >= 1) {
+        face.blink = 0; face.blinkStart = -1;
+        face.nextBlink = t + 2 + Math.random() * 3.5 - (Math.random() < 0.2 ? 1.6 : 0);  // occasional double blink
+      }
+    }
+
+    // Glancing
+    if (t >= face.nextGlance) {
+      const lookAtViewer = face.speaking ? Math.random() < 0.7 : Math.random() < 0.45;
+      face.gazeTarget = lookAtViewer ? { x: 0, y: 0 } : { x: (Math.random() * 2 - 1) * 0.9, y: (Math.random() * 2 - 1) * 0.6 };
+      face.nextGlance = t + 1.2 + Math.random() * 2.8;
+    }
+    const gk = 1 - Math.pow(0.0005, dt);
+    face.gaze.x += (face.gazeTarget.x - face.gaze.x) * gk;
+    face.gaze.y += (face.gazeTarget.y - face.gaze.y) * gk;
+
+    // Lip-sync: layered sine waves approximate syllable rhythm
+    let target = 0;
+    if (face.speaking) {
+      const s = t - face.speakStart;
+      const syllable = Math.abs(Math.sin(s * 10.5));
+      const variation = 0.55 + 0.45 * Math.sin(s * 3.7 + 1.3);
+      const jitter = 0.15 * Math.abs(Math.sin(s * 23.1 + 0.7));
+      const pause = Math.sin(s * 1.9) > 0.92 ? 0.15 : 1; // brief pauses between phrases
+      target = Math.min(1, (syllable * variation + jitter) * pause);
+    }
+    const mk = 1 - Math.pow(0.00001, dt);
+    face.mouthOpen += (target - face.mouthOpen) * mk;
+
+    // Brows lift a little while speaking
+    const browTarget = face.speaking ? 1.5 + Math.sin(t * 2.3) * 1.2 : 0;
+    face.browLift += (browTarget - face.browLift) * Math.min(1, dt * 6);
+  }
+
+  let lastT = performance.now() / 1000;
+  function renderAvatar(nowMs) {
+    const t = nowMs / 1000;
+    const dt = Math.min(0.05, t - lastT);
+    lastT = t;
+    updateFace(t, dt);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Fit a 400x300 design space into the canvas
+    const s = Math.min(W / 400, H / 300);
+    ctx.setTransform(DPR * s, 0, 0, DPR * s, DPR * (W - 400 * s) / 2, DPR * (H - 300 * s) / 2);
+
+    drawBackground(t);
+
+    ctx.save();
+    ctx.translate(0, headBobY * 0.35);
+    drawBody();
+    ctx.restore();
+
+    ctx.save();
+    const tilt = Math.sin(t * 0.9) * 0.018 + (face.speaking ? Math.sin(t * 2.7) * 0.02 : 0) + face.gaze.x * 0.02;
+    ctx.translate(200, 200 + headBobY);
+    ctx.rotate(tilt);
+    ctx.translate(-200, -200);
+    drawHead(t);
+    ctx.restore();
+
+    drawNameplate(t);
+    requestAnimationFrame(renderAvatar);
+  }
+  requestAnimationFrame(renderAvatar);
+
+  /* ======================================================================
+     SPEECH — Web Speech API (output + optional input)
+     ====================================================================== */
+  const stateTag = $("#stateTag"), stateText = $("#stateText"), voiceBars = $("#voiceBars");
+  let ttsEnabled = true;
+  let voice = null;
+  let utterId = 0;
+  let simTimer = null, safetyTimer = null, startTimer = null;
+
+  function setState(state) {
+    stateTag.classList.remove("speaking", "thinking", "listening");
+    if (state !== "ready") stateTag.classList.add(state);
+    stateText.textContent = { ready: "Ready", speaking: "Speaking", thinking: "Thinking", listening: "Listening" }[state];
+  }
+
+  function setSpeaking(on) {
+    if (on && !face.speaking) face.speakStart = performance.now() / 1000;
+    face.speaking = on;
+    voiceBars.classList.toggle("speaking", on);
+    setState(on ? "speaking" : "ready");
+  }
+
+  function pickVoice() {
+    if (!("speechSynthesis" in window)) return;
+    const voices = speechSynthesis.getVoices();
+    if (!voices.length) return;
+    voice =
+      voices.find(v => v.lang === "en-IN" && /female|heera|veena|neerja|google/i.test(v.name)) ||
+      voices.find(v => v.lang === "en-IN") ||
+      voices.find(v => /^en[-_]GB/i.test(v.lang)) ||
+      voices.find(v => /^en[-_]US/i.test(v.lang)) ||
+      voices.find(v => /^en/i.test(v.lang)) ||
+      voices[0];
+  }
+  if ("speechSynthesis" in window) {
+    pickVoice();
+    speechSynthesis.addEventListener?.("voiceschanged", pickVoice);
+  }
+
+  // Lip-sync without audio (voice muted, unsupported, or blocked before user interaction)
+  function simulateSpeech(text) {
+    clearTimeout(simTimer);
+    setSpeaking(true);
+    const ms = Math.min(14000, 900 + text.length * 55);
+    simTimer = setTimeout(() => setSpeaking(false), ms);
+  }
+
+  function speak(text, { allowAudio = true } = {}) {
+    const clean = plainText(text);
+    clearTimeout(simTimer); clearTimeout(safetyTimer); clearTimeout(startTimer);
+
+    if (!allowAudio || !ttsEnabled || !("speechSynthesis" in window)) {
+      simulateSpeech(clean);
+      return;
+    }
+
+    const id = ++utterId;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(clean);
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = "en-IN"; }
+    u.rate = 1.0; u.pitch = 1.05; u.volume = 1;
+
+    let started = false;
+    u.onstart = () => { if (id !== utterId) return; started = true; setSpeaking(true); };
+    u.onend = () => { if (id !== utterId) return; clearTimeout(safetyTimer); setSpeaking(false); };
+    u.onerror = () => { if (id !== utterId) return; clearTimeout(safetyTimer); if (!started) simulateSpeech(clean); else setSpeaking(false); };
+
+    // Some browsers accept the utterance but never start it — fall back to visual lip-sync
+    startTimer = setTimeout(() => { if (id === utterId && !started) { speechSynthesis.cancel(); simulateSpeech(clean); } }, 1500);
+    // Safety net for engines that drop the onend event on long text
+    safetyTimer = setTimeout(() => { if (id === utterId && face.speaking && !speechSynthesis.speaking) setSpeaking(false); }, 3000 + clean.length * 95);
+
+    // Chrome can pause long utterances; periodic resume keeps them alive
+    const keepAlive = setInterval(() => {
+      if (id !== utterId || !speechSynthesis.speaking) { clearInterval(keepAlive); return; }
+      speechSynthesis.pause(); speechSynthesis.resume();
+    }, 10000);
+
+    speechSynthesis.speak(u);
+  }
+
+  function stopSpeaking() {
+    utterId++;
+    clearTimeout(simTimer); clearTimeout(safetyTimer); clearTimeout(startTimer);
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    setSpeaking(false);
+  }
+
+  const ttsBtn = $("#ttsBtn"), ttsTextEl = $("#ttsText"), ttsWave = $("#ttsWave");
+  ttsBtn.addEventListener("click", () => {
+    ttsEnabled = !ttsEnabled;
+    ttsBtn.classList.toggle("off", !ttsEnabled);
+    ttsTextEl.textContent = ttsEnabled ? "Voice on" : "Voice off";
+    ttsWave.setAttribute("d", ttsEnabled ? "M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" : "M22 9l-6 6M16 9l6 6");
+    if (!ttsEnabled && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  // Speech recognition (Chrome / Edge)
+  const micBtn = $("#micBtn");
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognizer = null, listening = false;
+  if (!SR) {
+    micBtn.style.display = "none";
+  } else {
+    recognizer = new SR();
+    recognizer.lang = "en-IN";
+    recognizer.interimResults = true;
+    recognizer.maxAlternatives = 1;
+    recognizer.onresult = (e) => {
+      let text = "";
+      for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+      inputEl.value = text;
+      if (e.results[e.results.length - 1].isFinal) {
+        stopListening();
+        if (text.trim()) handleQuery(text.trim());
+      }
+    };
+    recognizer.onerror = () => stopListening();
+    recognizer.onend = () => stopListening();
+    micBtn.addEventListener("click", () => {
+      if (listening) { recognizer.stop(); stopListening(); return; }
+      stopSpeaking();
+      try { recognizer.start(); listening = true; micBtn.classList.add("listening"); setState("listening"); inputEl.placeholder = "Listening… speak now"; }
+      catch (err) { stopListening(); }
+    });
+  }
+  function stopListening() {
+    if (!listening) return;
+    listening = false;
+    micBtn.classList.remove("listening");
+    inputEl.placeholder = "Ask about departments, faculty, hostels, admissions…";
+    if (!face.speaking) setState("ready");
+  }
+
+  /* ======================================================================
+     MAP — drawing, road graph, shortest-path routing and route animation
+     ====================================================================== */
+  // Walkable campus roads (map units). Consecutive points form edges; shared points join roads.
+  const ROADS = [
+    // north campus
+    { kind: "road", pts: [[158,200],[250,305],[300,345],[350,410],[412,425]] },
+    { kind: "road", pts: [[158,200],[165,172],[185,158],[250,152],[330,147]] },
+    { kind: "road", pts: [[412,425],[440,285],[645,330],[648,460]] },
+    { kind: "road", pts: [[412,425],[535,445],[648,460]] },
+    { kind: "road", pts: [[648,460],[700,472],[750,490],[765,482],[880,372],[910,368]] },
+    // pedestrian subway under the flyover
+    { kind: "subway", pts: [[648,460],[634,520],[625,588],[623,610]] },
+    // south campus
+    { kind: "road", pts: [[165,515],[245,540],[347,567],[430,590],[485,604],[560,606],[623,610],[700,622],[845,635],[995,675]] },
+    { kind: "road", pts: [[380,528],[445,530],[620,533]] },
+    { kind: "road", pts: [[445,530],[430,590],[430,725],[530,725]] },
+    { kind: "road", pts: [[560,606],[538,655],[530,725],[548,752],[620,772],[705,772]] },
+    { kind: "road", pts: [[700,622],[690,665],[700,700],[705,772]] },
+    { kind: "road", pts: [[700,700],[815,712],[880,704]] }
+  ];
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(svgNS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  const ptsAttr = (p) => p.map(q => q.join(",")).join(" ");
+
+  /* ---------- draw the map ---------- */
+  const lyrFaded = $("#lyrFaded"), lyrRoads = $("#lyrRoads"), lyrB = $("#lyrBuildings"), lyrPoi = $("#lyrPoi");
+  FADED.forEach(p => el("polygon", { points: ptsAttr(p), class: "faded" }, lyrFaded));
+
+  const roadD = ROADS.filter(r => r.kind === "road").map(r => "M" + r.pts.map(p => p.join(" ")).join(" L")).join(" ");
+  el("path", { d: roadD, class: "road-base" }, lyrRoads);
+  el("path", { d: roadD, class: "road-top" }, lyrRoads);
+  el("path", { d: roadD, class: "road-dash" }, lyrRoads);
+  const sub = ROADS.find(r => r.kind === "subway").pts;
+  el("polyline", { points: ptsAttr(sub), class: "subway-line" }, lyrRoads);
+  el("circle", { cx: sub[0][0], cy: sub[0][1], r: 5, class: "subway-end" }, lyrRoads);
+  el("circle", { cx: 625, cy: 588, r: 5, class: "subway-end" }, lyrRoads);
+  const subLbl = el("text", { x: 500, y: 480, class: "map-text", fill: "#b9a6f5", "font-weight": "800" }, lyrRoads);
+  subLbl.textContent = "Pedestrian Subway";
+
+  UNNAMED.forEach(p => el("polygon", { points: ptsAttr(p), class: "solid-x" }, lyrB));
+
+  const tip = $("#mapTip"), mapWrap = $("#mapWrap");
+  BUILDINGS.forEach(b => {
+    const g = el("g", { class: "bld " + b.cls, id: "b-" + b.id, tabindex: "0", role: "button", "aria-label": `${b.num}. ${b.name}` }, lyrB);
+    b.polys.forEach(p => el("polygon", { points: ptsAttr(p), class: "body" }, g));
+    const badge = el("g", { class: "badge" }, g);
+    el("circle", { cx: b.at[0], cy: b.at[1], r: 12.5 }, badge);
+    el("text", { x: b.at[0], y: b.at[1] + 0.5 }, badge).textContent = b.num;
+
+    const go = () => handleQuery("Take me to the " + b.name, { fromMap: b.id });
+    g.addEventListener("click", go);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    g.addEventListener("mouseenter", () => { tip.innerHTML = `<b>${b.num}. ${escapeHTML(b.name)}</b><small>${escapeHTML(b.sub || "")}</small>`; tip.classList.add("show"); });
+    g.addEventListener("mousemove", (e) => {
+      const r = mapWrap.getBoundingClientRect();
+      let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
+      if (x + tip.offsetWidth > r.width - 8) x = e.clientX - r.left - tip.offsetWidth - 14;
+      if (y + tip.offsetHeight > r.height - 8) y = e.clientY - r.top - tip.offsetHeight - 14;
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    });
+    g.addEventListener("mouseleave", () => tip.classList.remove("show"));
+  });
+
+  // Points of interest
+  const POI = [
+    { x: 522, y: 586, c: "#4f9a72", t: "COEP Garden", dx: 8 },
+    { x: 300, y: 680, c: "#4f9a72", t: "Electrical Dept. Garden", dx: -60, dy: 16 },
+    { x: 640, y: 618, c: "#a78bfa", t: "Sir M. Visvesvaraya", dx: 10, dy: -6 },
+    { x: 1012, y: 668, c: "#60a5fa", t: "COEP bus stop", dx: 9, dy: -2 },
+    { x: 449, y: 905, c: "#f472b6", t: "District Court Metro", dx: 8 }
+  ];
+  POI.forEach(p => {
+    const g = el("g", { class: "poi" }, lyrPoi);
+    el("circle", { cx: p.x, cy: p.y, r: 4.5, fill: p.c }, g);
+    el("text", { x: p.x + (p.dx || 8), y: p.y + (p.dy || 0) + 4 }, g).textContent = p.t;
+  });
+  const GATES = [["G1", 347, 550, "MAIN GATE"], ["G2", 992, 655], ["G3", 750, 507], ["G4", 140, 199]];
+  GATES.forEach(([t, x, y, extra]) => {
+    const g = el("g", { class: "gate" }, lyrPoi);
+    el("rect", { x: x - 15, y: y - 10, width: 30, height: 20, rx: 5 }, g);
+    el("text", { x, y: y + 0.5 }, g).textContent = t;
+    if (extra) el("text", { x: x + 22, y: y + 4.5, class: "map-text", fill: "#e6edf9", "font-weight": "800", "letter-spacing": "1", "text-anchor": "start" }, lyrPoi).textContent = extra;
+  });
+
+  const you = $("#you");
+  you.setAttribute("transform", `translate(${KIOSK.x} ${KIOSK.y})`);
+
+  // Building index panel
+  const indexPanel = $("#indexPanel"), indexToggle = $("#indexToggle");
+  const ixGroup = (title, list) => `<h4>${title}</h4>` + list.map(b =>
+    `<button data-id="${b.id}" class="ix-${b.cls.split(" ")[0]}"><i>${b.num}</i>${escapeHTML(b.name)}</button>`).join("");
+  indexPanel.innerHTML =
+    ixGroup("North campus · river side", BUILDINGS.filter(b => b.zone === "N")) +
+    ixGroup("South campus · main side", BUILDINGS.filter(b => b.zone === "S")) +
+    `<h4>Gates & landmarks</h4>` + Object.entries(POINTS).map(([k, p]) =>
+      `<button data-id="${k}" class="ix-s"><i>•</i>${escapeHTML(p.name)}</button>`).join("");
+  indexToggle.addEventListener("click", () => {
+    const open = indexPanel.classList.toggle("open");
+    indexToggle.setAttribute("aria-expanded", open);
+  });
+  indexPanel.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-id]");
+    if (!btn) return;
+    indexPanel.classList.remove("open"); indexToggle.setAttribute("aria-expanded", "false");
+    const d = DEST[btn.dataset.id];
+    handleQuery("Take me to the " + d.name, { fromMap: btn.dataset.id });
+  });
+
+  /* ---------- road graph ---------- */
+  const key = (p) => p[0] + "," + p[1];
+  const NODES = new Map();          // key → [x, y]
+  const ADJ = new Map();            // key → [{ to, w, kind }]
+  const SEGS = [];                  // walkable road segments for snapping
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  function link(a, b, kind) {
+    const ka = key(a), kb = key(b), w = dist(a, b);
+    for (const [k, p] of [[ka, a], [kb, b]]) { if (!NODES.has(k)) { NODES.set(k, p); ADJ.set(k, []); } }
+    ADJ.get(ka).push({ to: kb, w, kind });
+    ADJ.get(kb).push({ to: ka, w, kind });
+  }
+  ROADS.forEach(r => r.pts.forEach((p, i) => {
+    if (i === 0) return;
+    link(r.pts[i - 1], p, r.kind);
+    if (r.kind === "road") SEGS.push([r.pts[i - 1], p]);
+  }));
+
+  function snap(p) {
+    let best = null;
+    SEGS.forEach(([a, b], idx) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+      let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2;
+      t = Math.max(0, Math.min(1, t));
+      const q = [a[0] + t * dx, a[1] + t * dy], d = dist(p, q);
+      if (!best || d < best.d) best = { a, b, q, d, idx };
+    });
+    return best;
+  }
+
+  function shortestPath(from, to) {
+    const adj = new Map([...ADJ].map(([k, v]) => [k, v.slice()]));
+    const pos = new Map(NODES);
+    const s = snap(from), e = snap(to);
+    const attach = (id, sp) => {
+      pos.set(id, sp.q); adj.set(id, []);
+      for (const end of [sp.a, sp.b]) {
+        const w = dist(sp.q, end);
+        adj.get(id).push({ to: key(end), w, kind: "road" });
+        adj.get(key(end)).push({ to: id, w, kind: "road" });
+      }
+    };
+    attach("S", s); attach("E", e);
+    if (s.idx === e.idx) { const w = dist(s.q, e.q); adj.get("S").push({ to: "E", w, kind: "road" }); adj.get("E").push({ to: "S", w, kind: "road" }); }
+
+    // Dijkstra (graph is small)
+    const D = new Map([["S", 0]]), prev = new Map(), done = new Set();
+    while (true) {
+      let u = null, du = Infinity;
+      for (const [k, v] of D) if (!done.has(k) && v < du) { u = k; du = v; }
+      if (u === null || u === "E") break;
+      done.add(u);
+      for (const { to, w, kind } of adj.get(u)) {
+        const nd = du + w;
+        if (nd < (D.has(to) ? D.get(to) : Infinity)) { D.set(to, nd); prev.set(to, { from: u, kind }); }
+      }
+    }
+    const chain = [];
+    for (let k = "E"; k; k = prev.get(k) && prev.get(k).from) chain.unshift({ p: pos.get(k), kind: prev.get(k) ? prev.get(k).kind : "road" });
+    const pts = [{ p: from, kind: "start" }, ...chain, { p: to, kind: "walk" }]
+      .filter((n, i, arr) => i === 0 || dist(n.p, arr[i - 1].p) > 0.5);
+    return pts;
+  }
+
+  /* ---------- turn-by-turn directions ---------- */
+  const COMPASS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
+  const heading = (a, b) => Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI;
+  const compass = (deg) => COMPASS[Math.round(((deg + 360) % 360) / 45) % 8];
+  const roundM = (u) => Math.max(5, Math.round(u * METERS_PER_UNIT / 5) * 5);
+
+  function buildDirections(nodes, dest, floor) {
+    // merge segments into legs that keep roughly the same heading
+    const legs = [];
+    for (let i = 1; i < nodes.length; i++) {
+      const a = nodes[i - 1].p, b = nodes[i].p, kind = nodes[i].kind === "subway" ? "subway" : "road";
+      const h = heading(a, b), len = dist(a, b);
+      const last = legs[legs.length - 1];
+      const dh = last ? Math.abs(((h - last.hEnd + 540) % 360) - 180) : 999;
+      if (last && last.kind === kind && (dh < 30 || len < 10)) { last.len += len; last.hEnd = len >= 10 ? h : last.hEnd; }
+      else legs.push({ kind, len, hStart: h, hEnd: h });
+    }
+    const steps = [];
+    legs.forEach((leg, i) => {
+      const m = roundM(leg.len);
+      if (i === 0) { steps.push(`Head ${compass(leg.hStart)} · ${m} m`); return; }
+      if (leg.kind === "subway") { steps.push(`Take the pedestrian subway under the flyover · ${m} m`); return; }
+      const turn = ((leg.hStart - legs[i - 1].hEnd + 540) % 360) - 180;
+      const prefix = legs[i - 1].kind === "subway" ? "Exit the subway, " : "";
+      const dir = Math.abs(turn) < 30 ? "continue straight" : Math.abs(turn) > 150 ? "turn around" : (turn > 0 ? "turn right" : "turn left");
+      steps.push(`${prefix ? prefix + dir : dir[0].toUpperCase() + dir.slice(1)} · ${m} m`);
+    });
+    const up = floor && !/^ground/i.test(floor) ? ` · go to the ${floor.replace(/^(\w)/, c => c.toLowerCase())}` : "";
+    steps.push(`Arrive at ${dest.name}${up}`);
+    return steps;
+  }
+
+  /* ---------- route animation ---------- */
+  const routePath = $("#routePath"), routeGlow = $("#routeGlow"), walker = $("#walker"), pin = $("#pin");
+  const destLabel = $("#destLabel"), distStat = $("#distStat"), etaStat = $("#etaStat"), floorStat = $("#floorStat"), stepsEl = $("#steps");
+  let walkerRaf = null;
+
+  function setDestLabel(html) {
+    destLabel.classList.add("swap");
+    setTimeout(() => { destLabel.innerHTML = html; destLabel.classList.remove("swap"); }, 180);
+  }
+
+  function clearRoute() {
+    cancelAnimationFrame(walkerRaf);
+    document.querySelectorAll(".bld.dest").forEach(b => b.classList.remove("dest"));
+    for (const p of [routePath, routeGlow]) { p.setAttribute("d", ""); p.style.transition = "none"; }
+    walker.style.opacity = 0;
+    pin.classList.remove("show");
+    pin.style.opacity = 0;
+    setDestLabel("Select a place or ask me");
+    distStat.textContent = "—"; etaStat.textContent = "—"; floorStat.textContent = "—";
+    stepsEl.innerHTML = '<li class="empty">Ask a navigation question, tap a quick action, or click any building.</li>';
+  }
+
+  function dropPin(x, y) {
+    pin.setAttribute("transform", `translate(${x} ${y})`);
+    pin.classList.remove("show");
+    pin.style.opacity = "";
+    void pin.getBoundingClientRect();
+    pin.classList.add("show");
+  }
+
+  function showRoute(destKey, opts = {}) {
+    const dest = DEST[destKey];
+    if (!dest) return;
+
+    // 1. Highlight destination building (restart the pulse animation)
+    document.querySelectorAll(".bld.dest").forEach(b => b.classList.remove("dest"));
+    const bld = document.getElementById("b-" + destKey);
+    if (bld) { void bld.getBoundingClientRect(); bld.classList.add("dest"); }
+
+    // 2. Compute the shortest walk along campus roads
+    const nodes = shortestPath([KIOSK.x, KIOSK.y], dest.entry);
+    const d = "M" + nodes.map(n => n.p[0].toFixed(1) + " " + n.p[1].toFixed(1)).join(" L");
+    let len = 0;
+    for (const p of [routePath, routeGlow]) {
+      p.setAttribute("d", d);
+      len = p.getTotalLength();
+      p.style.transition = "none";
+      p.style.strokeDasharray = `${len} ${len}`;
+      p.style.strokeDashoffset = len;
+      void p.getBoundingClientRect();                 // force reflow so the transition restarts
+      p.style.transition = `stroke-dashoffset ${ROUTE_MS}ms cubic-bezier(.65,0,.35,1)`;
+      p.style.strokeDashoffset = 0;
+    }
+
+    // 3. Walker dot follows the drawing head, then the pin drops
+    cancelAnimationFrame(walkerRaf);
+    pin.classList.remove("show"); pin.style.opacity = 0;
+    if (len < 15) {
+      walker.style.opacity = 0;
+      dropPin(dest.entry[0], dest.entry[1]);
+    } else {
+      walker.style.opacity = 1;
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / ROUTE_MS);
+        const pt = routePath.getPointAtLength(len * easeInOutCubic(p));
+        walker.setAttribute("cx", pt.x); walker.setAttribute("cy", pt.y);
+        if (p < 1) { walkerRaf = requestAnimationFrame(step); }
+        else { walker.style.opacity = 0; dropPin(pt.x, pt.y); }
+      };
+      walkerRaf = requestAnimationFrame(step);
+    }
+
+    // 4. Header label, stats and step list
+    setDestLabel(`<span class="accent">${escapeHTML(opts.label || dest.name)}</span>`);
+    const meters = len < 15 ? 0 : roundM(len);
+    distStat.textContent = meters ? `${meters} m` : "Here";
+    etaStat.textContent = meters ? `${Math.max(1, Math.round(meters / WALK_SPEED / 60))} min` : "—";
+    floorStat.textContent = opts.floor ? opts.floor.replace(/ floor$/i, "") : "—";
+    const steps = len < 15 ? ["You're already here"] : buildDirections(nodes, dest, opts.floor);
+    stepsEl.innerHTML = steps.map((s, i) =>
+      `<li style="animation-delay:${i * 0.08}s"><b>${i + 1}</b>${escapeHTML(s)}</li>`).join("");
+  }
+  /* ======================================================================
+     CHAT
+     ====================================================================== */
+  const messagesEl = $("#messages"), inputEl = $("#input"), composer = $("#composer");
+  let reqId = 0;
+  let activeTyping = null;
+
+  const BOT_ICON = `<svg viewBox="0 0 40 40"><defs><radialGradient id="bi" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#f3c9a2"/><stop offset="1" stop-color="#c88b62"/></radialGradient></defs>
+    <path d="M6 42c1-8 7-12 14-12s13 4 14 12z" fill="#23407f"/>
+    <ellipse cx="20" cy="18" rx="9" ry="11" fill="url(#bi)"/>
+    <path d="M11 17c-1-7 4-11 9-11s10 3 9 11c-1-3-3-5-6-5-3 1-7 1-9 2-2 1-3 2-3 3z" fill="#1c1512"/>
+    <circle cx="16.5" cy="18" r="1.3" fill="#2a1a10"/><circle cx="23.5" cy="18" r="1.3" fill="#2a1a10"/>
+    <path d="M17 23.5q3 2 6 0" stroke="#8e3f3a" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`;
+
+  function scrollDown() {
+    const jump = () => { messagesEl.scrollTop = messagesEl.scrollHeight; };
+    jump(); requestAnimationFrame(jump); setTimeout(jump, 120);
+  }
+
+  function addUser(text) {
+    const row = document.createElement("div");
+    row.className = "msg user";
+    row.innerHTML = `<div class="bubble">${escapeHTML(text)}<span class="meta" style="text-align:right">${timeNow()}</span></div>`;
+    messagesEl.appendChild(row); scrollDown();
+  }
+
+  function addBot(text, result) {
+    const row = document.createElement("div");
+    row.className = "msg bot";
+    const room = result && result.room;
+    const chip = room ? `<br><span class="route-chip">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      Replay route to ${escapeHTML(DEST[room].name)}</span>` : "";
+    row.innerHTML = `<div class="bot-icon">${BOT_ICON}</div><div class="bubble">${richText(text)}${chip}<span class="meta">AI Campus Assistant · ${timeNow()}</span></div>`;
+    messagesEl.appendChild(row); scrollDown();
+    const c = row.querySelector(".route-chip");
+    if (c) c.addEventListener("click", () => showRoute(room, result));
+  }
+
+  function showTyping() {
+    const row = document.createElement("div");
+    row.className = "msg bot typing";
+    row.innerHTML = `<div class="bot-icon">${BOT_ICON}</div><div class="bubble"><div class="dots"><span></span><span></span><span></span></div></div>`;
+    messagesEl.appendChild(row); scrollDown();
+    return row;
+  }
+
+  async function handleQuery(text, opts = {}) {
+    text = text.trim();
+    if (!text) return;
+    const id = ++reqId;                      // newer questions supersede pending ones
+    if (activeTyping) { activeTyping.remove(); activeTyping = null; }
+    stopSpeaking();
+    addUser(text);
+    inputEl.value = "";
+
+    setState("thinking");
+    const typing = activeTyping = showTyping();
+    const minDelay = sleep(750 + Math.random() * 600);
+
+    let result;
+    if (opts.fromMap) {
+      const k = opts.fromMap;
+      result = B[k] ? { answer: buildingAnswer(k), room: k } : { answer: POINTS[k].answer, room: k };
+    } else {
+      result = await getAnswer(text);
+    }
+    await minDelay;
+    if (id !== reqId) return;
+
+    typing.remove();
+    activeTyping = null;
+    addBot(result.answer, result);
+    if (result.room && DEST[result.room]) showRoute(result.room, result);
+    speak(result.answer);
+  }
+
+  composer.addEventListener("submit", (e) => { e.preventDefault(); handleQuery(inputEl.value); });
+  document.querySelectorAll("#quick button").forEach(b => b.addEventListener("click", () => handleQuery(b.dataset.q)));
+
+  function greet() {
+    const hello = "Namaste! I'm your **AI Campus Assistant** for COEP Technological University. Ask me where a department, lab, NC classroom, office or faculty cabin is — or about admissions and scholarships — and I'll guide you on the campus map.";
+    const typing = showTyping();
+    setState("thinking");
+    setTimeout(() => {
+      typing.remove();
+      addBot(hello, null);
+      speak(hello, { allowAudio: false });   // browsers block audio before the first interaction
+    }, 900);
+  }
+
+  $("#resetBtn").addEventListener("click", () => {
+    stopSpeaking();
+    reqId++;
+    activeTyping = null;
+    messagesEl.innerHTML = "";
+    clearRoute();
+    greet();
+  });
+
+  greet();
+})();
+</script>
+</body>
+</html>
