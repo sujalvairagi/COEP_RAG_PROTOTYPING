@@ -4,7 +4,7 @@ import json
 import os
 import re
 from citation_formatting import normalize_answer_links
-from result_layout import render_result, render_result_styles
+from result_layout import build_drawer_html, render_result, render_result_styles
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
@@ -714,6 +714,7 @@ Retrieved sources:
 answer_chain = rag_prompt | llm | StrOutputParser()
 
 # Input section
+render_result_styles()
 st.subheader("How can we help you?")
 user_query = st.text_input(
     "Enter your question:",
@@ -771,7 +772,6 @@ if user_query:
                 st.error(f"Answer generation failed: {exc}")
             st.stop()
     
-    render_result_styles()
     render_result(
         answer, user_query, hyde_query, reranked_hits,
         hyde_enabled=config.hyde_enabled,
@@ -831,6 +831,7 @@ if user_query:
         write_log(log_payload, log_dir, config.log_format)
 
 else:
+    st.html(build_drawer_html("No question yet", "", []))
     st.info("Enter a question above to search official COEP information.")
 
 # Footer
