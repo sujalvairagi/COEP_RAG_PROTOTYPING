@@ -17,7 +17,7 @@ def render_result_styles():
     .st-key-result_answer td, .st-key-result_answer th { padding: .85rem; }
     .st-key-result_answer [data-testid="stMarkdown"] { overflow-x: auto; }
     .coep-evidence-drawer > summary {
-        position: fixed; top: .55rem; right: 3.5rem; z-index: 1000001;
+        position: fixed; top: .55rem; right: .65rem; z-index: 1000001;
         width: 42px; height: 44px; display: grid; place-items: center;
         background: #061d47; color: white; cursor: pointer; list-style: none;
         border: 1px solid #ffffff59; border-radius: 4px;
@@ -27,10 +27,11 @@ def render_result_styles():
     .coep-evidence-drawer > summary:focus-visible { outline: 3px solid #009aa6; }
     .coep-evidence-drawer[open] > summary { background: #009aa6; }
     .coep-evidence-drawer[open] > summary span { transform: rotate(180deg); }
+    .coep-evidence-drawer:not([open]) > .coep-evidence-panel { display: none; }
     .coep-evidence-panel {
-        position: fixed; top: 3.6rem; right: 0; bottom: 0; z-index: 1000000;
+        position: fixed; top: 0; right: 0; bottom: 0; z-index: 1000000;
         width: min(420px,92vw); box-sizing: border-box; overflow-y: auto;
-        padding: 1.5rem; background: white; color: #17233a;
+        padding: 4rem 1.5rem 1.5rem; background: white; color: #17233a;
         border-left: 1px solid #dce3ed; box-shadow: -12px 0 36px #061d4730;
     }
     .coep-evidence-panel h2 { color: #08285f !important; }
