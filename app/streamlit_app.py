@@ -4,6 +4,7 @@ import json
 import os
 import re
 from citation_formatting import normalize_answer_links
+from result_layout import render_result, render_result_styles
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
@@ -770,48 +771,17 @@ if user_query:
                 st.error(f"Answer generation failed: {exc}")
             st.stop()
     
-    # Create three columns layout
-    col1, col2, col3 = st.columns([1, 1, 1])
-    
-    # Column 1: Input Query
-    with col1:
-        st.subheader("Your Question")
-        st.info(user_query)
-        if config.hyde_enabled:
-            st.caption("HyDE query")
-            st.code(hyde_query)
-        if config.show_debug:
-            st.markdown("**Debug**")
-            st.write({
-                "dense_hits": len(dense_hits),
-                "sparse_hits": len(sparse_hits),
-                "fused_hits": len(fused_hits),
-                "reranked_hits": len(reranked_hits),
-            })
-    
-    # Column 2: Retrieved Chunks
-    with col2:
-        st.subheader("Sources & Evidence")
-        with st.container(border=True):
-            for i, hit in enumerate(reranked_hits):
-                doc = hit["doc"]
-                score = hit.get("score")
-                st.markdown(f"**Chunk {i+1}**")
-                if score is not None:
-                    st.caption(f"Rerank score: {score:.4f}")
-                st.text_area(
-                    f"chunk_{i}",
-                    value=doc.page_content,
-                    height=120,
-                    disabled=True,
-                    label_visibility="collapsed"
-                )
-                st.divider()
-    
-    # Column 3: Generated Answer
-    with col3:
-        st.subheader("COEP Assistant")
-        st.markdown(answer)
+    render_result_styles()
+    render_result(
+        answer, user_query, hyde_query, reranked_hits,
+        hyde_enabled=config.hyde_enabled,
+        debug={
+            "dense_hits": len(dense_hits),
+            "sparse_hits": len(sparse_hits),
+            "fused_hits": len(fused_hits),
+            "reranked_hits": len(reranked_hits),
+        } if config.show_debug else None,
+    )
 
     if config.log_enabled:
         log_payload = {
