@@ -1,0 +1,18 @@
+.env
+.env.*
+!.env.example
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated crawl data, indexes, models, and local OCR experiments
+data/
+artifacts/
+OCR TESTING/
+
+# Runtime output
+*.log

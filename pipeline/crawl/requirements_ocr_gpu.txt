@@ -1,0 +1,5 @@
+# Install in E:\RAG_PROTOTYPING\.ocr-gpu-venv, not the main PyTorch environment.
+paddlepaddle-gpu==3.3.0
+paddleocr==3.7.0
+pymupdf==1.28.2
+numpy==2.3.5
