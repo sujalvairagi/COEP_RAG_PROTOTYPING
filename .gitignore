@@ -9,9 +9,13 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Generated crawl data, indexes, models, and local OCR experiments
+# Generated crawl data, models, and local OCR experiments
 data/
-artifacts/
+artifacts/*
+!artifacts/vector/
+artifacts/vector/*
+!artifacts/vector/faiss_index/
+!artifacts/vector/bm25_index/
 OCR TESTING/
 
 # Runtime output
